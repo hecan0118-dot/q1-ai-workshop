@@ -1,0 +1,206 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 2 随身速查 · Q1 AI Workshop</title>
+<style>
+  :root{
+    --ink:#1a1a1e; --sub:#4b4b55; --line:#d9d9e0; --soft:#f4f4f7;
+    --accent:#3f3adb; --accent-d:#2a2699; --code:#f3f3f6; --codeink:#1d1d22;
+    --hi:#fff6cf; /* 荧光笔（灰度下仍是浅底） */
+  }
+  *{margin:0;box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#e9e9ee;color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.5;padding:24px 12px 60px}
+  .sheet{max-width:820px;margin:0 auto;background:#fff;padding:26px 30px 34px;
+    box-shadow:0 6px 30px rgba(0,0,0,.14);border-radius:4px}
+  /* 页眉 */
+  header{border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:16px}
+  .brand{font-size:11px;letter-spacing:.24em;color:var(--sub);font-weight:700;text-transform:uppercase}
+  h1{font-size:26px;font-weight:900;letter-spacing:-.01em;margin:4px 0 2px}
+  h1 .d{color:var(--accent)}
+  .tagline{font-size:13px;color:var(--sub)}
+  .hint{font-size:11px;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  /* 打印按钮（仅屏幕） */
+  .printbtn{position:fixed;top:16px;right:16px;z-index:9;background:var(--accent);color:#fff;border:none;
+    padding:10px 18px;border-radius:30px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;
+    box-shadow:0 4px 14px rgba(63,58,219,.4)}
+  .printbtn:hover{background:var(--accent-d)}
+  /* 多栏流式布局 */
+  .cols{column-count:2;column-gap:20px}
+  @media (max-width:640px){.cols{column-count:1}}
+  .card{break-inside:avoid;border:1px solid var(--line);border-radius:8px;padding:11px 13px;margin-bottom:12px;background:#fff}
+  .card.key{border-color:var(--accent);border-width:1.5px}
+  .card h2{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .card h2 .n{flex:none;width:20px;height:20px;border-radius:5px;background:var(--ink);color:#fff;
+    font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .card.key h2 .n{background:var(--accent)}
+  .card h3{font-size:12px;font-weight:800;color:var(--accent-d);margin:9px 0 3px}
+  ul{list-style:none;padding:0;margin:2px 0}
+  li{position:relative;padding-left:15px;font-size:12.5px;margin:4px 0;line-height:1.45}
+  li::before{content:"";position:absolute;left:2px;top:.5em;width:5px;height:5px;background:var(--ink);border-radius:1px}
+  ol{padding-left:0;margin:2px 0;list-style:none;counter-reset:s}
+  ol li{padding-left:22px;counter-increment:s}
+  ol li::before{content:counter(s);top:0;width:15px;height:15px;background:none;color:#fff;background:var(--sub);
+    border-radius:3px;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+  b,strong{font-weight:800}
+  .q{background:var(--soft);border-left:3px solid var(--ink);padding:7px 10px;font-size:12.5px;
+    font-weight:700;margin:6px 0;border-radius:0 4px 4px 0}
+  .q .qn{display:block;font-weight:500;color:var(--sub);font-size:11px;margin-top:3px}
+  code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  code{background:var(--code);color:var(--codeink);padding:1px 5px;border-radius:4px;font-size:11.5px}
+  pre{background:var(--code);color:var(--codeink);padding:9px 11px;border-radius:6px;font-size:11px;
+    line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:6px 0;border:1px solid var(--line)}
+  pre .cm{color:#7a7a86}
+  .chk li{padding-left:20px}
+  .chk li::before{content:"☐";left:0;top:-.05em;width:auto;height:auto;background:none;color:var(--ink);
+    font-size:13px;border-radius:0}
+  .ban li::before{content:"✕";left:0;top:0;width:auto;height:auto;background:none;color:#b3261e;
+    font-weight:900;font-size:12px;border-radius:0}
+  .ban li{padding-left:17px}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin:4px 0}
+  th,td{border:1px solid var(--line);padding:4px 8px;text-align:left}
+  th{background:var(--ink);color:#fff;font-weight:700}
+  td.w{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;width:56px}
+  .hl{background:var(--hi);padding:0 3px;border-radius:2px;font-weight:800}
+  footer{margin-top:14px;border-top:2px solid var(--ink);padding-top:10px;font-size:11.5px;color:var(--sub)}
+  footer b{color:var(--ink)}
+  @media print{
+    @page{size:A4;margin:11mm}
+    body{background:#fff;padding:0}
+    .sheet{box-shadow:none;max-width:none;padding:0;border-radius:0}
+    .printbtn{display:none}
+    .card{border-color:#c9c9d2}
+  }
+</style>
+
+<button class="printbtn" onclick="window.print()">⎙ 打印 / 存 PDF</button>
+
+<div class="sheet">
+<header>
+  <div class="brand">Q1 AI WORKSHOP · 随身速查 · TAKEAWAY</div>
+  <h1><span class="d">DAY 2</span> 用 AI 学任何东西 + 可视化表达</h1>
+  <div class="tagline">上午学会陌生知识 → 下午做成可视化作品 → 傍晚上台受审</div>
+  <div class="hint">
+    <span>课堂铁律：<b>AI 做的每一步，你必须能向同伴讲清楚才算完成。</b></span>
+    <span>三天弧线：指挥 → 学习+表达 → 出货</span>
+  </div>
+</header>
+
+<div class="cols">
+
+  <div class="card key">
+    <h2><span class="n">1</span>/study 六步学习法</h2>
+    <div class="q">看懂 ≠ 学会。这叫<b>流畅性错觉</b>：看懂点点头，三天后一考全忘。
+      <span class="qn">真正学会的两个检验：不看资料讲给别人听（费曼）+ 被连环拷问不崩（测试）。</span></div>
+    <ol>
+      <li><b>第0步 恢复检查</b>：老主题读 Livelog 接着学，新主题从头开始</li>
+      <li><b>学习阶梯</b>：AI 画 5 级难度地图，定位你在第几级</li>
+      <li><b>80/20 规划</b>：找撬动 80% 效果的 20% 核心，不平均用力</li>
+      <li><b>资源筛选</b>：AI 联网核实、精选 5 个资源，防一本正经胡说八道</li>
+      <li><b>教学 + 费曼循环</b>：AI 讲 → 你合屏复述 → AI 找差距 → 只重教遗漏处</li>
+      <li><b>考到崩溃</b>：一次一题、0-10 打分、难度递增，报总分 + 最弱领域</li>
+      <li><b>一页速查表</b>：压缩成一页纸，明天复习只要 60 秒</li>
+    </ol>
+    <p style="font-size:11.5px;color:var(--sub);margin-top:6px">末步 <b>Obsidian 同步</b>：分支笔记（Mermaid 图）+ MOC 地图 + Livelog。</p>
+    <div class="q" style="border-color:var(--accent)">铁律：<b>⑤考到崩溃、⑥一页速查表不可跳过</b>——没考过、没压缩的知识不算学会。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>考到崩溃 · 学生口令</h2>
+    <p style="font-size:11.5px;color:var(--sub);margin-bottom:3px">第 5 步，把这段发给 Claude：</p>
+    <pre>进入第五步：考到崩溃。一次只出一题，
+每题 0-10 打分，难度递增，我说停或
+连续崩掉之前不许停。最后报总分和最弱领域。</pre>
+    <p style="font-size:11.5px;margin-top:2px">报出 <span class="hl">最弱领域</span> 才是目的，分数只是副产品。</p>
+    <div class="q">考崩了不丢人，考不崩才说明题太水。
+      <span class="qn">下午作品把最弱领域讲明白，「学习掌握」分照样拿满。</span></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>结对纪律</h2>
+    <p style="font-size:11.5px;color:var(--sub);margin-bottom:2px"><b>10 分钟</b>计时器全场统一轮换 driver / navigator：</p>
+    <ul>
+      <li><b>driver</b> 摸键盘操作 Claude；<b>navigator</b> 不碰键盘，只负责不停拷问</li>
+      <li>10 分钟一到全场强制换手，大计时器闹钟是唯一权威</li>
+      <li>换手第一句固定为：<span class="hl">「这段你能给我讲明白吗？」</span></li>
+    </ul>
+    <p style="font-size:11.5px;color:var(--sub);margin-top:5px">这就是费曼互考——上一节没认真听的，换手复述时立刻现形。</p>
+  </div>
+
+  <div class="card key">
+    <h2><span class="n">4</span>可视化三板斧</h2>
+    <p style="font-size:12px;margin-bottom:2px">选斧口诀：<b>讲关系用①，讲过程用②，讲公式用③。</b></p>
+    <h3>① 结构 · mermaid（一句话出图）</h3>
+    <pre>graph LR
+  A[像素] --> B[找边缘] --> C[拼纹理]
+  C --> D[认部件] --> E{是猫吗?}
+  E --|是|--> F[🐱 置信度 97%]</pre>
+    <h3>② 动效 · GSAP（一行的成就感）</h3>
+    <pre><span class="cm">// 变到：x=100、转一圈，1 秒</span>
+gsap.to(".box", {x:100, rotation:360, duration:1});
+<span class="cm">// 群体错峰：每个错开 0.1 秒</span>
+gsap.to(".box", {x:400, stagger:0.1});
+<span class="cm">// timeline 编排先后，"&lt;"=同时开始</span>
+gsap.timeline().to("#t",{scale:1.4})
+  .to(".box",{y:-40, stagger:0.08}, "&lt;");</pre>
+    <h3>③ 3D 数学 · Three.js（看得见的三角函数）</h3>
+    <pre><span class="cm">// 现场改这三个数字：</span>
+const A = 1.5; <span class="cm">// 振幅 跳多高</span>
+const f = 1.0; <span class="cm">// 频率 跳多快</span>
+const p = 0.0; <span class="cm">// 相位 何时起跳</span>
+<span class="cm">// ★ 主角这一行：</span>
+cube.position.y = A * Math.sin(f*t*Math.PI*2 + p);</pre>
+    <p style="font-size:11px;color:var(--sub);margin-top:5px">两个波相位差 <b>180°</b> 加起来就是零——这就是降噪。完整可运行文件见课件 <code>gsap-demo.html</code> / <code>three-demo.html</code>。</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">5</span>反 AI slop 禁令清单</h2>
+    <p style="font-size:11.5px;color:var(--sub);margin-bottom:3px">AI slop = 一眼「哦，AI 做的」的页面。做作品前逐条自查：</p>
+    <ul class="ban">
+      <li>渐变文字滥用（标题一律紫粉渐变 = 自曝）</li>
+      <li>千篇一律的三列圆角卡片网格</li>
+      <li>默认玻璃拟态：backdrop-blur 堆砌</li>
+      <li>大数字 + 小标签的数据模板（「99% 提升」式）</li>
+    </ul>
+    <div class="q"><b>AI slop 测试</b>：一眼能看出是 AI 做的，就算失败。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">6</span>作品验收 + 五维评分</h2>
+    <p style="font-size:11.5px;margin-bottom:4px">验收三条：<b>≥1 个可视化组件 / 讲清你学到的知识 / 过 AI slop 测试</b>。两条路线：HTML（冲技术力）或 PPT（讲最清楚）。</p>
+    <table>
+      <tr><th>维度</th><th class="w" style="color:#fff">权重</th></tr>
+      <tr><td>完成度</td><td class="w">25</td></tr>
+      <tr><td>选题贴合</td><td class="w">20</td></tr>
+      <tr><td>学习掌握</td><td class="w">20</td></tr>
+      <tr><td>技术力</td><td class="w">20</td></tr>
+      <tr><td>审美体验</td><td class="w">15</td></tr>
+    </table>
+    <p style="font-size:11.5px;margin-top:4px"><span class="hl">完成度 25 + 学习掌握 20 = 45 分</span>，技术力才 20——账要会算，<b>作品是给演讲服务的，不是炫技大赛。</b>Agent 五维 : 教师演讲分 = <b>7 : 3</b>。</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">7</span>今日金句 · 背下来</h2>
+    <div class="q">position.y = Math.sin(t)——这不是代码，是<b>看得见的三角函数</b>。数学老师讲三年的振幅频率相位，你改三个数字全懂了。</div>
+    <div class="q">Livelog 是存档点——<b>明天回来，它记得你学到哪。</b></div>
+    <div class="q">AI 出第一版，<b>人的品味出最后一版。</b></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">8</span>今日战利品自检</h2>
+    <ul class="chk">
+      <li>可视化演讲作品（HTML 或 PPT，≥1 个可视化组件）</li>
+      <li>Obsidian 学习笔记（分支笔记 + MOC + Livelog）</li>
+      <li>「考到崩溃」得分记录（计入学习掌握分）</li>
+      <li>五维评分卡 + 雷达图报告</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <b>预告 Day3：明天你们是真正的开发者。</b> 分支 → PR → 合并到 main，把 Day1 的创意变成一个真能跑、名字进提交记录的项目。
+  收营口号——教师：「AI 做的每一步——」 全场：「<b>我必须能讲清楚！</b>」
+</footer>
+</div>

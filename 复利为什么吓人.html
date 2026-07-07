@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>复利为什么吓人 · GSAP 动画演示</title>
+  <style>
+    body { background:#111; display:flex; flex-direction:column;
+           align-items:flex-start; gap:12px; padding:40px; }
+    .box { width:60px; height:60px; background:#7c5cff; border-radius:8px; }
+    h1 { color:#fff; font-family:sans-serif; }
+  </style>
+</head>
+<body>
+  <h1 id="title">复利为什么吓人</h1>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+  <div class="box"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script>
+    // ① 一行的成就感：把盒子"变到"x=100、转一圈的状态，用时1秒
+    gsap.to(".box", {x:100, rotation:360, duration:1});
+
+    // ② stagger 群体错峰入场：5个盒子像多米诺一样依次动，每个错开0.1秒
+    gsap.to(".box", {x:400, duration:0.8, stagger:0.1, delay:1.5});
+
+    // ③ timeline 编排：像剪辑视频一样排出场顺序
+    gsap.timeline({delay:3.5})
+      .to("#title", {scale:1.4, color:"#ffd54a", duration:0.5})
+      .to(".box",   {y:-40, backgroundColor:"#ff5c8a", stagger:0.08}, "<");
+      // "<" 的意思：和上一段动画"同时开始"
+  </script>
+</body>
+</html>

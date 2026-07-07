@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q1 AI WORKSHOP · 青少年 Claude Code 三天训练营</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-panel: #10131b;
+    --bg-card: #12161f;
+    --line: #1e2430;
+    --txt: #c9d4e3;
+    --txt-dim: #6b7689;
+    --green: #3dff9b;   /* 终端绿 · 实操 */
+    --purple: #9d6bff;  /* 电紫 · 讲授 */
+    --magenta: #ff3d9a; /* 品红 · 展示 */
+    --amber: #8892a6;   /* 灰蓝 · 休息 */
+    --amber2: #ffc860;
+    --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--sans);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  /* CRT 扫描线：极淡，只给底色一点街机质感 */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+    pointer-events: none; z-index: 999;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ============ 头部：霓虹灯管招牌 ============ */
+  header { text-align: center; padding: 56px 8px 30px; position: relative; }
+  .marquee-frame {
+    display: inline-block;
+    border: 1px solid #2a3040;
+    padding: 26px 30px 22px;
+    position: relative;
+    background: radial-gradient(ellipse at 50% 0%, rgba(157,107,255,.07), transparent 65%);
+  }
+  .marquee-frame::before, .marquee-frame::after {
+    content: ""; position: absolute; width: 10px; height: 10px;
+    border: 1px solid #3a4050;
+  }
+  .marquee-frame::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+  .marquee-frame::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+  h1.neon {
+    font-family: var(--mono);
+    font-size: clamp(30px, 7.6vw, 62px);
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #f4f0ff;
+    text-shadow:
+      0 0 6px rgba(157,107,255,.9),
+      0 0 18px rgba(157,107,255,.55),
+      0 0 42px rgba(157,107,255,.30);
+    animation: tube-flicker 9s infinite;
+    white-space: nowrap;
+  }
+  h1.neon .q1 {
+    color: #eafff3;
+    text-shadow:
+      0 0 6px rgba(61,255,155,.95),
+      0 0 18px rgba(61,255,155,.55),
+      0 0 42px rgba(61,255,155,.30);
+  }
+  @keyframes tube-flicker {
+    0%, 91%, 94%, 97%, 100% { opacity: 1; }
+    92%, 95.5% { opacity: .82; }
+    93% { opacity: .96; }
+  }
+  .subtitle {
+    margin-top: 14px;
+    font-size: 15px;
+    letter-spacing: .5em;
+    text-indent: .5em;
+    color: var(--txt-dim);
+  }
+  .sub-meta {
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-dim);
+    letter-spacing: .12em;
+  }
+  .sub-meta b { color: var(--magenta); font-weight: 600; }
+
+  /* ============ Tabs ============ */
+  nav.tabs {
+    display: flex; gap: 0;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    position: sticky; top: 0; z-index: 50;
+    margin-top: 28px;
+  }
+  nav.tabs button {
+    flex: 1; padding: 13px 4px 11px;
+    background: none; border: none; border-right: 1px solid var(--line);
+    color: var(--txt-dim); font-family: var(--mono);
+    font-size: 13px; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+  }
+  nav.tabs button:last-child { border-right: none; }
+  nav.tabs button .d { display: block; font-size: 11px; letter-spacing: .2em; margin-bottom: 2px; }
+  nav.tabs button .t { display: block; font-family: var(--sans); font-size: 13px; }
+  nav.tabs button:hover { color: var(--txt); }
+  nav.tabs button.active { color: #fff; }
+  nav.tabs button.active[data-day="1"] { border-bottom-color: var(--green); text-shadow: 0 0 12px rgba(61,255,155,.6); }
+  nav.tabs button.active[data-day="2"] { border-bottom-color: var(--purple); text-shadow: 0 0 12px rgba(157,107,255,.6); }
+  nav.tabs button.active[data-day="3"] { border-bottom-color: var(--magenta); text-shadow: 0 0 12px rgba(255,61,154,.6); }
+
+  /* ============ 每日面板 ============ */
+  section.day { display: none; padding-top: 26px; }
+  section.day.show { display: block; animation: fade-in .25s ease; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .day-head { margin-bottom: 6px; }
+  .day-head h2 {
+    font-size: 20px; font-weight: 700; color: #fff;
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  }
+  .day-head h2 .lv {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .18em;
+    padding: 2px 8px; border: 1px solid; border-radius: 2px;
+  }
+  .day1 .lv { color: var(--green); border-color: var(--green); box-shadow: 0 0 10px rgba(61,255,155,.25) inset; }
+  .day2 .lv { color: var(--purple); border-color: var(--purple); box-shadow: 0 0 10px rgba(157,107,255,.25) inset; }
+  .day3 .lv { color: var(--magenta); border-color: var(--magenta); box-shadow: 0 0 10px rgba(255,61,154,.25) inset; }
+  .day-loot {
+    margin: 10px 0 18px; padding: 10px 14px;
+    border-left: 2px solid var(--amber2);
+    background: linear-gradient(90deg, rgba(255,200,96,.06), transparent 70%);
+    font-size: 13.5px; color: var(--txt);
+  }
+  .day-loot .tag { font-family: var(--mono); font-size: 11px; color: var(--amber2); letter-spacing: .15em; margin-right: 8px; }
+
+  /* ============ 关卡进度条 ============ */
+  .stagebar-wrap { margin-bottom: 26px; }
+  .stagebar-label {
+    font-family: var(--mono); font-size: 11px; color: var(--txt-dim);
+    letter-spacing: .18em; margin-bottom: 8px;
+    display: flex; justify-content: space-between;
+  }
+  .stagebar {
+    display: flex; height: 26px;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    overflow: hidden;
+  }
+  .stagebar .seg {
+    position: relative; cursor: pointer;
+    border-right: 1px solid rgba(0,0,0,.55);
+    opacity: .78; transition: opacity .15s, filter .15s;
+  }
+  .stagebar .seg:last-child { border-right: none; }
+  .stagebar .seg:hover, .stagebar .seg.lit { opacity: 1; filter: brightness(1.25); }
+  .stagebar .seg::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    background: #05070a; border: 1px solid var(--line); color: var(--txt);
+    font-size: 11px; font-family: var(--mono); padding: 4px 8px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 20;
+  }
+  .stagebar .seg:hover::after { opacity: 1; }
+  .seg.type-lecture { background: linear-gradient(180deg, #7a4fd8, #5b39a8); }
+  .seg.type-lab     { background: linear-gradient(180deg, #23c977, #178a52); }
+  .seg.type-show    { background: linear-gradient(180deg, #e0357f, #a8235e); }
+  .seg.type-rest    { background: repeating-linear-gradient(135deg, #232a38 0 6px, #1a202c 6px 12px); }
+  .stagebar-ticks {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 10px; color: #3d4757; margin-top: 4px;
+  }
+
+  /* ============ 图例 ============ */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; font-size: 12px; color: var(--txt-dim); }
+  .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: baseline; }
+  .legend .l-lecture i { background: var(--purple); box-shadow: 0 0 6px rgba(157,107,255,.7); }
+  .legend .l-lab i     { background: var(--green); box-shadow: 0 0 6px rgba(61,255,155,.7); }
+  .legend .l-show i    { background: var(--magenta); box-shadow: 0 0 6px rgba(255,61,154,.7); }
+  .legend .l-rest i    { background: var(--amber); }
+
+  /* ============ 任务卡 ============ */
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-left-width: 3px;
+    transition: border-color .15s, background .15s;
+  }
+  .card.type-lecture { border-left-color: var(--purple); }
+  .card.type-lab     { border-left-color: var(--green); }
+  .card.type-show    { border-left-color: var(--magenta); }
+  .card.type-rest    { border-left-color: var(--amber); border-left-style: dashed; }
+  .card:hover { background: #151a25; }
+  .card.open.type-lecture { border-color: rgba(157,107,255,.45); box-shadow: 0 0 18px rgba(157,107,255,.10); }
+  .card.open.type-lab     { border-color: rgba(61,255,155,.45); box-shadow: 0 0 18px rgba(61,255,155,.10); }
+  .card.open.type-show    { border-color: rgba(255,61,154,.45); box-shadow: 0 0 18px rgba(255,61,154,.10); }
+
+  .card-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 13px 16px; cursor: pointer; user-select: none;
+  }
+  .card-time {
+    font-family: var(--mono); font-size: 12.5px; color: var(--txt-dim);
+    min-width: 86px; letter-spacing: .04em;
+  }
+  .card-title { flex: 1; font-size: 14.5px; font-weight: 600; color: #e8edf5; }
+  .card-badge-type {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em;
+    padding: 2px 7px; border: 1px solid; border-radius: 2px; flex-shrink: 0;
+  }
+  .type-lecture .card-badge-type { color: var(--purple); border-color: rgba(157,107,255,.5); }
+  .type-lab .card-badge-type     { color: var(--green); border-color: rgba(61,255,155,.5); }
+  .type-show .card-badge-type    { color: var(--magenta); border-color: rgba(255,61,154,.5); }
+  .type-rest .card-badge-type    { color: var(--amber); border-color: rgba(136,146,166,.5); }
+  .card-caret {
+    font-family: var(--mono); color: var(--txt-dim); font-size: 12px;
+    transition: transform .2s; flex-shrink: 0;
+  }
+  .card.open .card-caret { transform: rotate(90deg); }
+
+  .card-body {
+    display: none;
+    padding: 4px 16px 16px;
+    border-top: 1px dashed var(--line);
+    margin: 0 0;
+  }
+  .card.open .card-body { display: block; animation: fade-in .2s ease; }
+  .card-body .row { margin-top: 12px; }
+  .card-body .row-label {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em;
+    color: var(--txt-dim); margin-bottom: 5px;
+  }
+  .card-body .detail { font-size: 13.5px; color: var(--txt); }
+  .card-body .detail b { color: #fff; font-weight: 600; }
+  .card-body .detail code {
+    font-family: var(--mono); font-size: 12px;
+    background: #0a0d13; border: 1px solid var(--line);
+    padding: 1px 5px; color: var(--green);
+  }
+  .card-body .quote {
+    border-left: 2px solid var(--purple); padding: 2px 10px; margin-top: 6px;
+    color: #cfc4ee; font-size: 13px;
+  }
+  .chip {
+    display: inline-block; font-size: 12px; margin: 2px 6px 2px 0;
+    padding: 3px 9px; border: 1px solid var(--line); border-radius: 2px;
+    background: #0d1017; color: var(--txt);
+  }
+  .chip.badge { border-color: rgba(255,200,96,.4); color: var(--amber2); }
+  .chip.loot { border-color: rgba(61,255,155,.35); color: var(--green); }
+
+  /* ============ 游戏化系统速览 ============ */
+  .sys {
+    margin-top: 56px;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+  }
+  .sys-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .sys-head h3 {
+    font-family: var(--mono); font-size: 15px; color: #fff; letter-spacing: .14em;
+    text-shadow: 0 0 10px rgba(255,61,154,.5);
+  }
+  .sys-head span { font-size: 12px; color: var(--txt-dim); }
+  .sys-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .sys-item { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .sys-item:nth-child(odd) { border-right: 1px solid var(--line); }
+  .sys-item:nth-last-child(-n+2) { border-bottom: none; }
+  .sys-item h4 {
+    font-size: 13.5px; color: #fff; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sys-item h4 .ico { font-size: 15px; }
+  .sys-item p { font-size: 12.5px; color: var(--txt-dim); }
+  .sys-item p b { color: var(--txt); font-weight: 600; }
+
+  .iron-rule {
+    margin-top: 22px; text-align: center;
+    font-size: 13px; color: var(--txt-dim);
+    font-family: var(--mono);
+  }
+  .iron-rule b {
+    color: var(--green); font-weight: 600;
+    text-shadow: 0 0 8px rgba(61,255,155,.4);
+  }
+  footer {
+    margin-top: 34px; text-align: center;
+    font-family: var(--mono); font-size: 11px; color: #333d4e; letter-spacing: .15em;
+  }
+
+  /* ============ 移动端 ============ */
+  @media (max-width: 480px) {
+    header { padding-top: 36px; }
+    .marquee-frame { padding: 18px 12px 14px; width: 100%; }
+    .subtitle { letter-spacing: .28em; text-indent: .28em; font-size: 13px; }
+    nav.tabs button .t { font-size: 11.5px; }
+    .card-head { flex-wrap: wrap; gap: 6px 10px; padding: 12px 12px; }
+    .card-time { min-width: 0; order: 1; }
+    .card-badge-type { order: 2; margin-left: auto; }
+    .card-caret { order: 3; }
+    .card-title { order: 4; flex-basis: 100%; }
+    .card-body { padding: 2px 12px 14px; }
+    .sys-grid { grid-template-columns: 1fr; }
+    .sys-item:nth-child(odd) { border-right: none; }
+    .sys-item:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .sys-item:last-child { border-bottom: none; }
+    .stagebar { height: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="marquee-frame">
+      <h1 class="neon"><span class="q1">Q1</span> AI WORKSHOP</h1>
+      <div class="subtitle">青少年 Claude Code 三天训练营</div>
+    </div>
+    <div class="sub-meta">3 DAYS · 4H/DAY · <b>召唤 → 学习 → 出货</b> · TEAM SCORE MODE</div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-day="1" class="active"><span class="d">DAY 1</span><span class="t">召唤你的 AI 分身</span></button>
+    <button data-day="2"><span class="d">DAY 2</span><span class="t">用 AI 学任何东西</span></button>
+    <button data-day="3"><span class="d">DAY 3</span><span class="t">像工程师一样出货</span></button>
+  </nav>
+
+  <section class="day day1 show" id="day1">
+    <div class="day-head"><h2><span class="lv">LEVEL 1</span>认识 Claude Code：召唤你的 AI 分身<span style="font-size:12px;color:var(--txt-dim);font-weight:400">4 小时</span></h2></div>
+    <div class="day-loot"><span class="tag">今日战利品</span>每人跑通第一个 Claude Code 任务 + 一份属于自己的创意设计文档</div>
+    <div class="stagebar-wrap">
+      <div class="stagebar-label"><span>STAGE PROGRESS</span><span>0:00 → 4:00</span></div>
+      <div class="stagebar" data-day="1"></div>
+      <div class="stagebar-ticks"><span>0:00</span><span>1:00</span><span>2:00</span><span>3:00</span><span>4:00</span></div>
+    </div>
+    <div class="legend">
+      <span class="l-lecture"><i></i>讲授</span>
+      <span class="l-lab"><i></i>实操</span>
+      <span class="l-show"><i></i>展示</span>
+      <span class="l-rest"><i></i>休息</span>
+    </div>
+    <div class="cards" data-day="1"></div>
+  </section>
+
+  <section class="day day2" id="day2">
+    <div class="day-head"><h2><span class="lv">LEVEL 2</span>用 Claude Code 学任何东西 + 可视化表达<span style="font-size:12px;color:var(--txt-dim);font-weight:400">4 小时</span></h2></div>
+    <div class="day-loot"><span class="tag">今日战利品</span>每队一个可视化演讲作品（HTML 页或 PPT）+ 完成首次 Agent 评分</div>
+    <div class="stagebar-wrap">
+      <div class="stagebar-label"><span>STAGE PROGRESS</span><span>0:00 → 4:00</span></div>
+      <div class="stagebar" data-day="2"></div>
+      <div class="stagebar-ticks"><span>0:00</span><span>1:00</span><span>2:00</span><span>3:00</span><span>4:00</span></div>
+    </div>
+    <div class="legend">
+      <span class="l-lecture"><i></i>讲授</span>
+      <span class="l-lab"><i></i>实操</span>
+      <span class="l-show"><i></i>展示</span>
+      <span class="l-rest"><i></i>休息</span>
+    </div>
+    <div class="cards" data-day="2"></div>
+  </section>
+
+  <section class="day day3" id="day3">
+    <div class="day-head"><h2><span class="lv">LEVEL 3</span>初级开发入门：像工程师一样出货<span style="font-size:12px;color:var(--txt-dim);font-weight:400">4 小时</span></h2></div>
+    <div class="day-loot"><span class="tag">今日战利品</span>每队一个合并进 main 的 MVP 项目 + Demo Day 终评颁奖</div>
+    <div class="stagebar-wrap">
+      <div class="stagebar-label"><span>STAGE PROGRESS</span><span>0:00 → 4:00</span></div>
+      <div class="stagebar" data-day="3"></div>
+      <div class="stagebar-ticks"><span>0:00</span><span>1:00</span><span>2:00</span><span>3:00</span><span>4:00</span></div>
+    </div>
+    <div class="legend">
+      <span class="l-lecture"><i></i>讲授</span>
+      <span class="l-lab"><i></i>实操</span>
+      <span class="l-show"><i></i>展示</span>
+      <span class="l-rest"><i></i>休息</span>
+    </div>
+    <div class="cards" data-day="3"></div>
+  </section>
+
+  <div class="sys">
+    <div class="sys-head">
+      <h3>◆ GAME SYSTEM 游戏化系统速览</h3>
+      <span>贯穿三天 · 按队伍计分，不按个人（保护后进者）</span>
+    </div>
+    <div class="sys-grid">
+      <div class="sys-item">
+        <h4><span class="ico">🏆</span>队伍积分</h4>
+        <p>Day1 抽签分队（<b>2 人/队</b>，能力相近配对）。所有可量化活动按队计分，<b>每半天更新排行榜</b>。</p>
+      </div>
+      <div class="sys-item">
+        <h4><span class="ico">🎖️</span>徽章</h4>
+        <p>「首次跑通」「首次让 AI 认错」「首次 Esc 急刹」「费曼大师」「PR 合并者」「反 AI slop 卫士」等，<b>贴在队伍海报上</b>。</p>
+      </div>
+      <div class="sys-item">
+        <h4><span class="ico">🎲</span>抽签演示</h4>
+        <p>每个实操环节结束<b>随机抽 1-2 队投屏演示 30 秒</b>，保持全场紧张感。</p>
+      </div>
+      <div class="sys-item">
+        <h4><span class="ico">💰</span>Demo Day 兑换</h4>
+        <p>积分在 Day3 终评时按排名折算加分（<b>最多 +5 分</b>，防止碾压作品分）。综合分 = Agent 五维分 ×70% + 演讲分 ×30% + 积分折算加分。</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="iron-rule">// 课堂铁律：<b>AI 做的每一步，你必须能向同伴讲清楚才算完成</b></p>
+
+  <footer>Q1 AI WORKSHOP · TEEN BOOTCAMP · INSERT COIN TO CONTINUE ▮</footer>
+</div>
+
+<script>
+// type: lecture 讲授 / lab 实操 / show 展示 / rest 休息
+// start/end 为从当天 0:00 起算的分钟数，用于关卡进度条按时长分段
+const DATA = {
+  1: [
+    { s:0, e:20, time:"0:00-0:20", title:"开营 + 破冰「两真一假」", type:"show",
+      detail:"每人说 3 件事（2 真 1 假），其他人用一句话向 Claude 提问来猜哪句是假的——第一次接触就体验<b>「提问质量决定答案质量」</b>。" },
+    { s:20, e:35, time:"0:20-0:35", title:"讲授①：这是什么怪物", type:"lecture",
+      detail:"心智模型：<b>「一个坐在你电脑前、能看你所有文件、能替你敲键盘、但每次动手前先举手问你的工程师」</b>。网页版 Claude vs Claude Code 五行对比表（读文件 / 改代码 / 跑命令 / 上网 / 记忆）。" },
+    { s:35, e:55, time:"0:35-0:55", title:"实操①：安装验证 + 第一句话", type:"lab",
+      detail:"Day0 已预装（<code>npm install -g @anthropic-ai/claude-code</code>），现场只做验证。每人对 Claude 说第一句话：「看看这个文件夹里有什么，用一句话告诉我」。教 <b>y/n/a 权限三键、Esc 急刹、diff 红删绿加</b>。",
+      badges:["首次跑通","首次 Esc 急刹"] },
+    { s:55, e:75, time:"0:55-1:15", title:"讲授②：七大功能地图", type:"lecture",
+      detail:"1) <b>CLI</b> 终端原生　2) <b>Skill</b> 技能=打包好的流程　3) <b>Subagent</b> 子代理=分身　4) <b>MCP</b>=连接外部世界的插件（浏览器/邮箱/网盘）　5) <b>Workflow/Pipeline</b>=技能自动串联　6) <b>记忆系统</b> CLAUDE.md 项目说明书 + 长期 Memory　7) <b>Cowork/多开协作</b>=多个会话并行，你当调度器。每讲一个配 10 秒现场演示。",
+      quote:"金句：技能是流程，子代理是分身" },
+    { s:75, e:95, time:"1:15-1:35", title:"演示：一句话流水线", type:"show",
+      detail:"高光演示：对 Claude 说「从这段小说开始做分镜」→ 现场看<b>编剧 → 导演 → 分镜 → AI 视频提示词</b>四个技能自动接力。让学生直观理解 Workflow。",
+      quote:"AI 不是一步出活，是流程出活" },
+    { s:95, e:110, time:"1:35-1:50", title:"休息 + 技能盲盒", type:"rest",
+      detail:"休息室投屏滚动 130 个技能名，回来每队抽一个冷门技能（如 <code>excalidraw-diagram</code>、<code>mermaid-visualizer</code>、<code>youtube-transcript</code>），5 分钟内搞明白它是干嘛的。" },
+    { s:110, e:125, time:"1:50-2:05", title:"队伍汇报：技能盲盒", type:"show",
+      detail:"每队 30 秒讲清抽到的技能<b>「是什么 + 能干嘛 + 演示一下」</b>——第一次公开表达训练。" },
+    { s:125, e:145, time:"2:05-2:25", title:"讲授③：Superpowers 范式", type:"lecture",
+      detail:"严格技能范式 = 专业选手的肌肉记忆：<b>任何创造性工作前先 brainstorming → 写 plan → 执行 → 审查 → 验证</b>。类比：不写 plan 直接开干的 AI 会「偷工减料提前收工」，plan 是缰绳。演示 investigate 铁律「没找到根因不许修」。" },
+    { s:145, e:175, time:"2:25-2:55", title:"实操②：好需求改写赛", type:"lab",
+      detail:"发 5 条「差需求」（如「帮我优化一下」），各队用<b>四要素（背景 / 目标 / 约束 / 验收）</b>改写后真实发给 Claude，对比两种需求得到的结果差距。<b>按结果可用性计分</b>。" },
+    { s:175, e:220, time:"2:55-3:40", title:"Office Hour：创意构思", type:"lab",
+      detail:"每人触发 <code>office-hours</code> <b>Builder 模式</b>，被 AI 一次一问地追问：最酷的版本是什么？给谁看会「哇」？最快能做出可分享东西的路径？产出一份<b>个人创意设计文档（Day3 项目蓝本）</b>。教师巡场做真人 office hour。",
+      loot:"个人创意设计文档" },
+    { s:220, e:240, time:"3:40-4:00", title:"站立分享 + 积分结算", type:"show",
+      detail:"抽 3 人用 30 秒讲自己的创意；发放当日徽章；预告 Day2：<b>「明天你们要用 AI 学会一个新知识，然后教给所有人」</b>。" }
+  ],
+  2: [
+    { s:0, e:15, time:"0:00-0:15", title:"复盘热身", type:"show",
+      detail:"Kahoot 式抢答：Day1 概念 10 题（七大功能 / 权限三键 / 四要素），<b>按队计分</b>。" },
+    { s:15, e:35, time:"0:15-0:35", title:"讲授①+演示：/study 六步学习法", type:"lecture",
+      detail:"现场用 <code>/study</code> 学一个五分钟小主题，完整走六步：<b>学习阶梯定位 → 80/20 规划 → 资源筛选 → 费曼循环（AI 讲完你复述）→ 考到崩溃（一次一题打分）→ 一页速查表</b>。强调 Livelog：明天回来它记得你学到哪。" },
+    { s:35, e:50, time:"0:35-0:50", title:"抽签选题", type:"show",
+      detail:"知识点盲盒抽签，方向池示例：黑洞是怎么「看见」的 / 为什么复利吓人 / 三角函数与音乐 / 博弈论与剪刀石头布 / 神经网络怎么认猫 / 斐波那契与向日葵。<b>每队可弃权一次重抽</b>。" },
+    { s:50, e:110, time:"0:50-1:50", title:"实操①：/study 深度学习", type:"lab",
+      detail:"各队用 <code>/study</code> 学自己的主题。<b>结对纪律：10 分钟计时器全场统一轮换 driver/navigator</b>——driver 操作 Claude，navigator 负责向 driver 提问「这段你能给我讲明白吗」（费曼互考）。教师巡场收集「考到崩溃」得分（计入学习掌握分）。",
+      badges:["费曼大师"] },
+    { s:110, e:125, time:"1:50-2:05", title:"休息 + 黑暗写码", type:"rest",
+      detail:"趣味小活动：5 分钟内不许预览，让 Claude 凭一句话描述生成一个页面，揭晓时全场围观翻车 / 惊艳。" },
+    { s:125, e:150, time:"2:05-2:30", title:"讲授②+演示：可视化三板斧", type:"lecture",
+      detail:"自媒体实用技能：1) <b>结构</b>：mermaid / excalidraw 一句话出思维导图（含逐笔绘制动画导出）　2) <b>动效</b>：GSAP <code>gsap.to(\".box\", {x:100, rotation:360})</code> 一行代码的成就感 + timeline 编排出场顺序　3) <b>3D 数学</b>：Three.js <code>position.y = Math.sin(t)</code> 就是看得见的三角函数，现场改振幅 / 频率 / 相位。展示「电影场记板 3D」成品定调。" },
+    { s:150, e:200, time:"2:30-3:20", title:"实操②：制作演讲作品", type:"lab",
+      detail:"两条路线自选：<b>HTML 路线</b>（design-html freeform 模式 + GSAP 动效 + 嵌入 Three.js / mermaid 可视化）或 <b>PPT 路线</b>（pptx 技能生成 + 配 excalidraw 动画）。要求：至少 1 个可视化组件、能讲清你学到的知识。教师提示 impeccable「绝对禁令清单」：渐变文字、千篇一律卡片、AI slop 味。",
+      loot:"可视化演讲作品" },
+    { s:200, e:230, time:"3:20-3:50", title:"演讲会 + 评分 Agent 首秀", type:"show",
+      detail:"每队 <b>2 分钟演讲 + 1 分钟问答</b>。演讲结束把作品文件夹<b>拖入终端</b>，触发 <code>/q1-judge</code> 评分 Agent：Q1 AI WORKSHOP 霓虹 ASCII logo + 扫描动画 → 输出五维评分卡。教师同步评演讲分。" },
+    { s:230, e:240, time:"3:50-4:00", title:"积分结算 + 预告", type:"show",
+      detail:"「反 AI slop 卫士」互评徽章颁发；预告 Day3：<b>「明天你们是真正的开发者：分支、PR、合并到 main」</b>。",
+      badges:["反 AI slop 卫士"] }
+  ],
+  3: [
+    { s:0, e:15, time:"0:00-0:15", title:"复盘 + 选题讨论", type:"show",
+      detail:"小组讨论：从两人 Day1 的两份创意文档中选一个做（或杂交合体）。规则：<b>被选中创意的主人当首任 navigator</b>（防止「我的创意我说了算」）。" },
+    { s:15, e:40, time:"0:15-0:40", title:"讲授①：Agent Engineering", type:"lecture",
+      detail:"核心口诀：<b>大模型只认识窗口里的 token，窗口外 = 不存在</b>（所以聊太久会「失忆」，plan.md 是游戏存档点）。7 步主循环：捕获想法 → brainstorm → 写 plan → 执行 → 互审 → ship → 沉淀成 skill（复利）。角色反转：传统开发 80% 写码 20% 规划，agent 时代反过来。",
+      quote:"你的工作是当信号源，不是打字员" },
+    { s:40, e:60, time:"0:40-1:00", title:"讲授②+演示：Git 工作流", type:"lecture",
+      detail:"一行图：<code>分支 → 改文件 → commit(存档) → push(上传) → PR(申请合并) → merge 到 main</code>。类比：<b>main 是正片，分支是草稿本，PR 是「请导演审片」</b>。演示 Claude 的保护机制：在 main 上它默认先帮你开分支。fork 协作：两队互 fork 对方仓库体验外部贡献者流程（时间紧则只做同仓分支协作）。" },
+    { s:60, e:75, time:"1:00-1:15", title:"实操①：写 plan", type:"lab",
+      detail:"各队把创意文档喂给 Claude：「先并行研究再写 plan.md，带 checkbox 验收标准，写完别执行等我说开始」。<b>教师检查每队 plan 有验收标准才放行</b>——体验「plan 是缰绳」。" },
+    { s:75, e:135, time:"1:15-2:15", title:"实操②：冲刺开发（上）", type:"lab",
+      detail:"按 plan 执行。结对纪律继续：10 分钟轮换，driver 操作 Claude、navigator 审查 AI 输出与验收标准。中途安排一次<b>「Esc 演习」</b>：教师广播一个变更需求，看哪队最快打断并重定向。<b>2:15 检查点：每队必须有能跑的东西</b>，跑不通的队教师介入降级目标。",
+      badges:["首次 Esc 急刹"] },
+    { s:135, e:150, time:"2:15-2:30", title:"休息 + 排行榜更新", type:"rest",
+      detail:"中场休整，投屏更新队伍积分排行榜。" },
+    { s:150, e:180, time:"2:30-3:00", title:"实操③：互审 PR + 合并", type:"lab",
+      detail:"每队 push 分支开 PR（可用 <code>/ship</code> 一条龙）。<b>交叉互审角色扮演</b>：审查方用 codex challenge 精神——「默认假设它有 bug，找出边界情况」，留下至少 1 条 review 意见；被审方修复后 merge 到 main、删分支。<b>合并成功发「PR 合并者」徽章</b>。",
+      badges:["PR 合并者"] },
+    { s:180, e:220, time:"3:00-3:40", title:"Demo Day", type:"show",
+      detail:"每队 <b>3 分钟 demo + 2 分钟问答</b>。作品拖入终端跑 <code>/q1-judge</code> 终评（现场投屏看评分动画），教师评演讲分。",
+      loot:"合并进 main 的 MVP 项目" },
+    { s:220, e:240, time:"3:40-4:00", title:"颁奖 + 结营", type:"show",
+      detail:"综合分 = <b>Agent 五维分 ×70% + 演讲分 ×30% + 积分折算加分</b>。奖项：总冠军 + 单项奖（最佳审美 / 最佳技术冒险 / 最佳演讲 / 最佳翻车恢复），保证每队有可争荣誉。",
+      quote:"结营寄语：做过两次的事，做成 skill——这就是复利" }
+  ]
+};
+
+const TYPE_NAME = { lecture:"讲授", lab:"实操", show:"展示", rest:"休息" };
+
+function render(day) {
+  const items = DATA[day];
+  const bar = document.querySelector(`.stagebar[data-day="${day}"]`);
+  const list = document.querySelector(`.cards[data-day="${day}"]`);
+  items.forEach((it, i) => {
+    // 进度条分段
+    const seg = document.createElement("div");
+    seg.className = `seg type-${it.type}`;
+    seg.style.width = ((it.e - it.s) / 240 * 100) + "%";
+    seg.dataset.tip = `${it.time} ${it.title}`;
+    seg.addEventListener("click", () => {
+      const card = list.children[i];
+      card.classList.add("open");
+      card.scrollIntoView({ behavior:"smooth", block:"center" });
+      document.querySelectorAll(`.stagebar[data-day="${day}"] .seg`).forEach(s => s.classList.remove("lit"));
+      seg.classList.add("lit");
+    });
+    bar.appendChild(seg);
+
+    // 任务卡
+    const card = document.createElement("article");
+    card.className = `card type-${it.type}`;
+    let extra = "";
+    if (it.quote) extra += `<div class="quote">${it.quote}</div>`;
+    let chips = "";
+    if (it.loot) chips += `<div class="row"><div class="row-label">LOOT / 产出物</div><span class="chip loot">📦 ${it.loot}</span></div>`;
+    if (it.badges) chips += `<div class="row"><div class="row-label">BADGE / 可获徽章</div>${it.badges.map(b => `<span class="chip badge">🎖 ${b}</span>`).join("")}</div>`;
+    card.innerHTML = `
+      <div class="card-head">
+        <span class="card-time">${it.time}</span>
+        <span class="card-title">${it.title}</span>
+        <span class="card-badge-type">${TYPE_NAME[it.type]}</span>
+        <span class="card-caret">▸</span>
+      </div>
+      <div class="card-body">
+        <div class="row"><div class="row-label">BRIEFING / 环节详情</div><div class="detail">${it.detail}</div>${extra}</div>
+        ${chips}
+      </div>`;
+    card.querySelector(".card-head").addEventListener("click", () => card.classList.toggle("open"));
+    list.appendChild(card);
+  });
+}
+
+[1,2,3].forEach(render);
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-day]");
+  if (!btn) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll("section.day").forEach(s => s.classList.remove("show"));
+  document.getElementById("day" + btn.dataset.day).classList.add("show");
+});
+</script>
+</body>
+</html>

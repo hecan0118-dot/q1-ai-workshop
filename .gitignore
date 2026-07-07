@@ -1,0 +1,19 @@
+# ── 第三方技能库（体量大、含二进制与依赖，不入库）──
+skills/
+办公AI-skills/
+claude-skills.zip
+
+# ── 依赖与构建产物 ──
+node_modules/
+
+# ── 本地开发配置（含机器专属临时路径）──
+.claude/
+
+# ── 系统文件 ──
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# ── 非课程内容（其它 skill 及其工作区）──
+kb-manager/
+kb-manager-workspace/

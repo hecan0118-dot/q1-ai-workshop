@@ -1,0 +1,386 @@
+[
+  {
+    "section": "DAY2 总览",
+    "type": "cover",
+    "kicker": "DAY 2",
+    "title": "用 Claude Code 学任何东西 + 可视化表达",
+    "subtitle": "上午学会陌生知识 → 下午做成可视化作品 → 傍晚上台受审"
+  },
+  {
+    "section": "DAY2 总览",
+    "type": "point",
+    "title": "当日目标",
+    "lead": "今天要练四件事",
+    "bullets": [
+      "学习能力：用 /study 六步学习法，45 分钟把抽签得到的陌生知识点学出门道，通过“考到崩溃”测试与费曼互考验证掌握度",
+      "表达能力：掌握可视化三板斧（mermaid/excalidraw 结构图、GSAP 动效、Three.js 3D 数学），做出至少含 1 个可视化组件的演讲作品",
+      "审美底线：建立“反 AI slop”意识——一眼能看出是 AI 做的就算失败",
+      "仪式体验：完成 /q1-judge 评分 Agent 首秀，理解五维评分标准"
+    ]
+  },
+  {
+    "section": "DAY2 总览",
+    "type": "point",
+    "title": "当日产出物（今日战利品）",
+    "lead": "今天你们要带走这四样",
+    "bullets": [
+      "可视化演讲作品（HTML 页或 PPT）：每队一个，演讲会展示 + /q1-judge 首评",
+      "Obsidian 学习笔记（分支笔记 + MOC + Livelog）：每队一份，/study 第 7 步自动同步，Day3 之后可继续学",
+      "“考到崩溃”得分记录：计入评分系统“学习掌握”维度",
+      "五维评分卡 + 雷达图报告：每队一份，Day3 终评对照"
+    ]
+  },
+  {
+    "section": "DAY2 总览",
+    "type": "quote",
+    "text": "Day1 学会指挥 AI，Day2 用 AI 学会知识并做成作品搬上台，Day3 你们是真正的开发者。",
+    "note": "三天弧线：指挥 → 学习+表达 → 出货"
+  },
+  {
+    "section": "复盘热身",
+    "type": "cover",
+    "kicker": "环节 01",
+    "title": "复盘热身：Kahoot 式抢答",
+    "subtitle": "先别开 Claude——先考你们，Day1 忘了 AI 再强也救不了"
+  },
+  {
+    "section": "复盘热身",
+    "type": "point",
+    "title": "玩法",
+    "lead": "10 道题，按队计分",
+    "bullets": [
+      "打开 kahoot.it 输入投屏 PIN，队名用你们的战队名（一队一台机）",
+      "每题 20 秒作答，答得快且对，分才高",
+      "考的是 Day1：七大功能 / 权限三键 / Esc / 好需求四要素 / 金句"
+    ]
+  },
+  {
+    "section": "复盘热身",
+    "type": "table",
+    "title": "精选抢答题（Day1 范围）",
+    "note": "",
+    "headers": ["题干", "正确答案", "讲评"],
+    "rows": [
+      ["Claude Code 和网页版 Claude 最大的区别是？", "Claude Code 能看你的文件、替你敲键盘执行命令", "心智模型——“坐在你电脑前、每次动手前先举手问你的工程师”"],
+      ["Claude 正在跑偏，你想立刻打断它，按什么？", "Esc", "Esc 是急刹车，昨天有队拿了「首次 Esc 急刹」徽章"],
+      ["「技能是流程，______是分身。」", "子代理（Subagent）", "金句要背下来。技能=打包好的流程；子代理=派出去干活的分身"],
+      ["好需求四要素是？", "背景 / 目标 / 约束 / 验收", "“好需求改写赛”的冠军队就是靠把「帮我优化一下」改出四要素赢的"],
+      ["Workflow / Pipeline（流水线）的正确理解是？", "多个技能自动串联接力出活", "金句：AI 不是一步出活，是流程出活"],
+      ["看 diff 时，红色行和绿色行分别代表？", "删除的内容和新增的内容", "写操作亲眼看 diff，红删绿加，这是安全红线"]
+    ]
+  },
+  {
+    "section": "study 六步学习法",
+    "type": "cover",
+    "kicker": "环节 02",
+    "title": "/study 六步学习法",
+    "subtitle": "把看不见的两个检验——费曼、测试——焊死进学习流程"
+  },
+  {
+    "section": "study 六步学习法",
+    "type": "quote",
+    "text": "看懂 ≠ 学会。这叫流畅性错觉：看懂点点头，三天后一考全忘。",
+    "note": "真正学会的两个检验：不看资料讲给别人听（费曼检验）+ 被连环拷问不崩（测试检验）"
+  },
+  {
+    "section": "study 六步学习法",
+    "type": "flow",
+    "title": "六步地图：定位 → 内化 → 验证",
+    "note": "铁律：⑤测试和⑥压缩不可跳过——没考过、没压缩的知识不算学会",
+    "steps": [
+      {"label": "第0步 恢复检查", "desc": "老主题：读 Livelog，汇报上次学到哪；新主题：从头开始"},
+      {"label": "① 学习阶梯", "desc": "AI 先画 5 级难度地图，从小白到专家，定位你现在站第几级"},
+      {"label": "② 80/20 规划", "desc": "找到那撬动 80% 效果的 20% 核心，不平均用力"},
+      {"label": "③ 资源筛选", "desc": "AI 联网核实、精选 5 个资源，防止一本正经胡说八道"},
+      {"label": "④ 教学 + 费曼循环", "desc": "AI 讲一段 → 你合上屏幕复述 → AI 找差距 → 只重教你遗漏处"},
+      {"label": "⑤ 考到崩溃", "desc": "一次一题，每题 0-10 打分，难度递增，直到极限，报总分 + 最弱领域"},
+      {"label": "⑥ 一页速查表", "desc": "把学到的压缩成一页纸，明天复习只要 60 秒"},
+      {"label": "第7步 Obsidian 同步", "desc": "分支笔记（Mermaid 图）+ MOC 地图 + Livelog（时间戳日志）"}
+    ]
+  },
+  {
+    "section": "study 六步学习法",
+    "type": "quote",
+    "text": "明天你再敲 /study，它第 0 步就会说：“上次你卡在人眼感知，我们从那继续。”明天回来，它记得你学到哪。",
+    "note": "Livelog 是存档点——学习可以跨天续上"
+  },
+  {
+    "section": "study 六步学习法",
+    "type": "compare",
+    "title": "费曼循环的关键：只重教遗漏处",
+    "note": "下午结对时，navigator 就扮演这个角色：“这段你能给我讲明白吗？”",
+    "bad": {"label": "普通复习", "text": "AI 从头到尾再讲一遍，你被动听完，以为自己会了"},
+    "good": {"label": "费曼循环", "text": "你合上屏幕复述 → AI 打分并指出你复述里的差距 → 只重讲你漏掉的那一块，不从头再来"}
+  },
+  {
+    "section": "抽签选题",
+    "type": "cover",
+    "kicker": "环节 03",
+    "title": "抽签选题：知识点盲盒",
+    "subtitle": "学什么？我说了不算，你们说了也不算——盲盒说了算"
+  },
+  {
+    "section": "抽签选题",
+    "type": "point",
+    "title": "选题规则三条",
+    "lead": "这张签会跟着你们到今天傍晚",
+    "bullets": [
+      "抽到什么学什么",
+      "每队有一次弃权重抽的机会，但换来的签不能再换——想清楚，第二张可能更狠",
+      "下午的作品、演讲、评分 Agent 打的“选题贴合”20 分，全看你们跟这张签死磕的程度",
+      "积分垫底的队先抽——这是你们今天唯一的特权"
+    ]
+  },
+  {
+    "section": "抽签选题",
+    "type": "table",
+    "title": "12 个方向池",
+    "note": "共同标准：青少年感兴趣、可视化潜力强、45 分钟能学出门道",
+    "headers": ["#", "选题", "一句话带货"],
+    "rows": [
+      ["1", "黑洞是怎么“看见”的", "一个连光都逃不出的东西，人类怎么给它拍了照？"],
+      ["2", "为什么复利吓人", "每天进步 1%，一年后是多少倍？答案会吓到你"],
+      ["3", "三角函数与音乐", "你听的每一首歌，本质上都是 sin 波的叠加"],
+      ["4", "博弈论与剪刀石头布", "有没有科学的出拳策略？纳什说有"],
+      ["5", "神经网络怎么认猫", "AI 没有眼睛，它是怎么“看”出这是一只猫的"],
+      ["6", "斐波那契与向日葵", "为什么向日葵的种子非要按 1,1,2,3,5,8 排队"],
+      ["7", "为什么晚霞是红的", "同一片天空，中午蓝、傍晚红，光去哪儿了"],
+      ["8", "二维码为什么脏了也能扫", "撕掉一角照样能扫——里面藏着纠错的黑魔法"],
+      ["9", "素数如何保护你的聊天记录", "你每条消息的安全，靠的是两个巨大素数相乘"],
+      ["10", "蝴蝶效应与双摆", "为什么天气预报只敢报 7 天——混沌了解一下"],
+      ["11", "降噪耳机怎么“消灭”声音", "用声音打败声音：波的干涉现场版"],
+      ["12", "传染病为什么一爆发就挡不住", "一个人传两个人，30 轮之后是多少人？"]
+    ]
+  },
+  {
+    "section": "深度学习",
+    "type": "cover",
+    "kicker": "环节 04",
+    "title": "实操①：/study 深度学习",
+    "subtitle": "60 分钟结对轮换，把抽到的知识学到能上台讲课"
+  },
+  {
+    "section": "深度学习",
+    "type": "point",
+    "title": "结对纪律三条",
+    "lead": "10 分钟计时器全场统一轮换 driver/navigator",
+    "bullets": [
+      "driver 摸键盘操作 Claude，navigator 不许碰键盘，但要不停拷问",
+      "10 分钟一到全场强制换手，大计时器的闹钟是唯一权威",
+      "换手瞬间 navigator 的第一句话固定为：“这段你能给我讲明白吗？”",
+      "第五步“考到崩溃”的分数教师会到各队现场看——它就是你们“学习掌握”20 分的原始凭证，别跳步，跳了没分"
+    ]
+  },
+  {
+    "section": "深度学习",
+    "type": "flow",
+    "title": "60 分钟节奏（按 10 分钟轮换切成 6 节）",
+    "note": "费曼互考的巧思：第 4 节换手后新 driver 复述同一段知识，上一节没认真听的立刻现形",
+    "steps": [
+      {"label": "第1节", "desc": "启动 /study，完成①学习阶梯定位 + ②80/20 规划"},
+      {"label": "第2节", "desc": "③资源筛选（让 AI 联网核实）→ 进入④教学"},
+      {"label": "第3节", "desc": "④费曼循环第一轮：AI 讲 → driver 复述 → AI 找差距"},
+      {"label": "第4节", "desc": "④费曼循环第二轮：换了手，新 driver 复述同一知识——天然互考"},
+      {"label": "第5节", "desc": "⑤考到崩溃：一次一题、0-10 打分、难度递增"},
+      {"label": "第6节", "desc": "⑥一页速查表 + 第7步 Obsidian 同步（分支笔记+MOC+Livelog）"}
+    ]
+  },
+  {
+    "section": "深度学习",
+    "type": "command",
+    "title": "考到崩溃：学生侧口令",
+    "lead": "第 5 节，一次只出一题",
+    "cmds": [
+      {"code": "进入第五步：考到崩溃。一次只出一题，每题 0-10 打分，难度递增，\n我说停或连续崩掉之前不许停。最后报总分和最弱领域。", "note": "报出最弱领域才是这一步的目的，分数只是副产品"}
+    ]
+  },
+  {
+    "section": "深度学习",
+    "type": "quote",
+    "text": "考崩了不丢人，考不崩才说明题太水。",
+    "note": "下午作品把最弱领域讲明白，学习掌握分照样拿满"
+  },
+  {
+    "section": "黑暗写码",
+    "type": "cover",
+    "kicker": "环节 05",
+    "title": "休息 + 黑暗写码",
+    "subtitle": "一句话让 Claude 盲盒出页面，全程不许预览"
+  },
+  {
+    "section": "黑暗写码",
+    "type": "point",
+    "title": "玩法（自愿参加）",
+    "lead": "测的就是：提问质量决定答案质量",
+    "bullets": [
+      "用一句话——只许一句、只许发一次——让 Claude 生成一个网页",
+      "生成过程中不许打开浏览器预览、不许追加任何修改指令，改一个字都算犯规",
+      "5 分钟后把每个页面第一次点开的瞬间投到大屏上",
+      "你的一句话写得多准，页面就有多像你想的样子；写得多含糊，就有多离谱"
+    ]
+  },
+  {
+    "section": "黑暗写码",
+    "type": "compare",
+    "title": "同样一次机会，两句话两个命运",
+    "note": "这就是为什么黑暗模式下，需求写得准的人是神",
+    "bad": {"label": "含糊一句话", "text": "做一个很酷的关于猫的页面 → 大概率产出平庸模板页"},
+    "good": {"label": "精准一句话", "text": "做一个单页：黑底、居中一只用 CSS 画的像素猫，点击猫播放 meow 弹出爱心动画，标题写「赛博猫咖」"}
+  },
+  {
+    "section": "可视化三板斧",
+    "type": "cover",
+    "kicker": "环节 06",
+    "title": "讲授②：可视化三板斧",
+    "subtitle": "把看不见的，变成看得见的"
+  },
+  {
+    "section": "可视化三板斧",
+    "type": "flow",
+    "title": "三板斧地图",
+    "note": "选斧口诀：讲关系用①，讲过程用②，讲公式用③",
+    "steps": [
+      {"label": "① 结构 mermaid / excalidraw", "desc": "概念之间的关系（流程/分类/因果）——一句话出一张思维导图，画图不再是美术活，是描述活"},
+      {"label": "② 动效 GSAP", "desc": "过程与节奏（先后/快慢/群体）——一行代码，一个成就感。gsap.to 就是“变到”"},
+      {"label": "③ 3D 数学 Three.js", "desc": "公式与空间（sin波/轨道/螺线）——position.y = Math.sin(t) 就是看得见的三角函数"}
+    ]
+  },
+  {
+    "section": "可视化三板斧",
+    "type": "command",
+    "title": "第一板斧·结构：mermaid 源码长这样",
+    "lead": "一句话触发 mermaid-visualizer，投屏给学生看“图的源码”",
+    "cmds": [
+      {"code": "graph LR\n    A[输入: 一张图片的像素] --> B[第1层: 找边缘和线条]\n    B --> C[第2层: 拼出纹理和形状]\n    C --> D[第3层: 认出耳朵/胡须/眼睛]\n    D --> E{是猫吗?}\n    E -->|是| F[🐱 置信度 97%]\n    E -->|否| G[🐶 再看看别的]", "note": "神经网络怎么认猫：像素→边缘→纹理→部件→猫"}
+    ]
+  },
+  {
+    "section": "可视化三板斧",
+    "type": "command",
+    "title": "第二板斧·动效：GSAP 完整可运行文件",
+    "lead": "gsap-demo.html——双击即可在浏览器打开，现场改数字",
+    "cmds": [
+      {"code": "<!-- gsap-demo.html：双击即可在浏览器打开 -->\n<style>\n  body { background:#111; display:flex; flex-direction:column;\n         align-items:flex-start; gap:12px; padding:40px; }\n  .box { width:60px; height:60px; background:#7c5cff; border-radius:8px; }\n  h1 { color:#fff; font-family:sans-serif; }\n</style>\n<h1 id=\"title\">复利为什么吓人</h1>\n<div class=\"box\"></div>\n<div class=\"box\"></div>\n<div class=\"box\"></div>\n<div class=\"box\"></div>\n<div class=\"box\"></div>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js\"></script>\n<script>\n  // ① 一行的成就感：把盒子\"变到\"x=100、转一圈的状态，用时1秒\n  gsap.to(\".box\", {x:100, rotation:360, duration:1});\n\n  // ② stagger 群体错峰入场：5个盒子像多米诺一样依次动，每个错开0.1秒\n  gsap.to(\".box\", {x:400, duration:0.8, stagger:0.1, delay:1.5});\n\n  // ③ timeline 编排：像剪辑视频一样排出场顺序\n  gsap.timeline({delay:3.5})\n    .to(\"#title\", {scale:1.4, color:\"#ffd54a\", duration:0.5})\n    .to(\".box\",   {y:-40, backgroundColor:\"#ff5c8a\", stagger:0.08}, \"<\");\n    // \"<\" 的意思：和上一段动画\"同时开始\"\n</script>", "note": "现场三连演：①只留一行 → ②加 stagger 群体错峰 → ③加 timeline 编排先后"}
+    ]
+  },
+  {
+    "section": "可视化三板斧",
+    "type": "command",
+    "title": "第三板斧·3D 数学：Three.js 完整最小场景",
+    "lead": "three-demo.html——看得见的三角函数，现场改振幅/频率/相位",
+    "cmds": [
+      {"code": "<!-- three-demo.html：看得见的三角函数 -->\n<style> body { margin:0; } </style>\n<script type=\"module\">\n  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';\n\n  const scene = new THREE.Scene();                       // 舞台\n  const camera = new THREE.PerspectiveCamera(            // 摄像机\n      75, innerWidth/innerHeight, 0.1, 100);\n  camera.position.z = 5;\n\n  const renderer = new THREE.WebGLRenderer({antialias:true}); // 放映机\n  renderer.setSize(innerWidth, innerHeight);\n  document.body.appendChild(renderer.domElement);\n\n  const cube = new THREE.Mesh(                           // 演员：一个立方体\n      new THREE.BoxGeometry(1, 1, 1),\n      new THREE.MeshNormalMaterial());\n  scene.add(cube);\n\n  // ↓↓↓ 现场要改的三个数字 ↓↓↓\n  const A = 1.5;   // 振幅：跳多高\n  const f = 1.0;   // 频率：跳多快\n  const p = 0.0;   // 相位：从哪个时刻起跳\n\n  function animate(time) {\n    const t = time / 1000;                 // 毫秒→秒\n    cube.position.y = A * Math.sin(f * t * Math.PI * 2 + p);  // ★ 主角这一行\n    cube.rotation.y = t;\n    renderer.render(scene, camera);\n    requestAnimationFrame(animate);        // 每帧重画 → 动起来\n  }\n  requestAnimationFrame(animate);\n</script>", "note": "改 A=振幅（跳多高）、f=频率（跳多快）、p=相位（起跳时刻）——两个波相位差 180° 加起来就是零，这就是降噪"}
+    ]
+  },
+  {
+    "section": "可视化三板斧",
+    "type": "quote",
+    "text": "position.y = Math.sin(t)——这不是代码，这是看得见的三角函数。数学老师讲三年的振幅频率相位，你改三个数字全懂了。",
+    "note": ""
+  },
+  {
+    "section": "制作演讲作品",
+    "type": "cover",
+    "kicker": "环节 07",
+    "title": "实操②：制作演讲作品",
+    "subtitle": "50 分钟把知识做成作品，至少 1 个可视化组件"
+  },
+  {
+    "section": "制作演讲作品",
+    "type": "compare",
+    "title": "两条路线自选",
+    "note": "验收三条：≥1 个可视化组件 / 讲清你学到的知识 / 通过 AI slop 测试",
+    "bad": {"label": "HTML 路线", "text": "用 design-html 的 freeform 模式直接描述需求出生产级页面，加 GSAP 动效、嵌 Three.js 或 mermaid。适合想冲“技术力”分的队"},
+    "good": {"label": "PPT 路线", "text": "用 pptx 技能生成演示文稿，配 excalidraw 逐笔动画当开场。适合想把内容讲得最清楚的队"}
+  },
+  {
+    "section": "制作演讲作品",
+    "type": "point",
+    "title": "反 AI slop 绝对禁令清单",
+    "lead": "什么是 AI slop？就是那种一眼“哦，AI 做的”的页面",
+    "bullets": [
+      "🚫 渐变文字滥用（标题一律紫粉渐变 = 自曝）",
+      "🚫 千篇一律的三列圆角卡片网格",
+      "🚫 默认玻璃拟态：backdrop-blur 堆砌",
+      "🚫 大数字 + 小标签的数据模板（“99% 提升” 式排版）",
+      "AI slop 测试：一眼能看出是 AI 做的，就算失败"
+    ]
+  },
+  {
+    "section": "制作演讲作品",
+    "type": "quote",
+    "text": "评分 Agent 里“完成度 25 + 学习掌握 20”是 45 分，“技术力”才 20 分——账要会算。",
+    "note": "作品是给演讲服务的，不是炫技大赛"
+  },
+  {
+    "section": "评分 Agent 首秀",
+    "type": "cover",
+    "kicker": "环节 08",
+    "title": "演讲会 + 评分 Agent 首秀",
+    "subtitle": "把作品拖进终端，说一个字：评分"
+  },
+  {
+    "section": "评分 Agent 首秀",
+    "type": "flow",
+    "title": "评分仪式流程",
+    "note": "它毒舌，但每一句批评都会告诉你怎么改到 90 分",
+    "steps": [
+      {"label": "演讲", "desc": "每队 2 分钟演讲 + 1 分钟问答（问题来自观众和教师）"},
+      {"label": "拖入终端", "desc": "driver 把作品文件夹拖进终端，输入「评分」触发 /q1-judge"},
+      {"label": "霓虹动画", "desc": "霓虹 ASCII logo → 矩阵雨扫描 → 五维进度条充能 → JUDGMENT INCOMING"},
+      {"label": "五维评分卡", "desc": "各维 0-100 分 + 每维 2 条证据引用 + 1 条改进建议（配“怎么改到 90 分”）"},
+      {"label": "雷达图报告", "desc": "生成 report-<队名>.html 雷达图报告"}
+    ]
+  },
+  {
+    "section": "评分 Agent 首秀",
+    "type": "table",
+    "title": "五维评分标准（权重）",
+    "note": "Agent 五维加权总分与教师演讲分按 7:3 合成今日作品分",
+    "headers": ["维度", "权重"],
+    "rows": [
+      ["选题贴合", "20"],
+      ["学习掌握", "20"],
+      ["完成度", "25"],
+      ["审美体验", "15"],
+      ["技术力", "20"]
+    ]
+  },
+  {
+    "section": "评分 Agent 首秀",
+    "type": "quote",
+    "text": "今天的分数不进 Day3 终评，是给你们校准标尺的——明天 Demo Day 用同一把尺子。",
+    "note": "Agent 的每条批评都带“怎么改到 90 分”，明天终评前这就是你们的免费外挂"
+  },
+  {
+    "section": "积分结算预告",
+    "type": "cover",
+    "kicker": "环节 09",
+    "title": "积分结算 + 预告 Day3",
+    "subtitle": "AI 出第一版，人的品味出最后一版"
+  },
+  {
+    "section": "积分结算预告",
+    "type": "quote",
+    "text": "反 AI slop 卫士——发给今天把“不像 AI 做的”这件事做得最狠的队。哪个作品你最不敢相信是今天下午 50 分钟内让 AI 做出来的。",
+    "note": "全场互评产生：每人一票，不能投自己队"
+  },
+  {
+    "section": "积分结算预告",
+    "type": "point",
+    "title": "预告 Day3：明天你们是真正的开发者",
+    "lead": "三个此刻还听不懂的词，明天全部解锁",
+    "bullets": [
+      "分支 → PR → 合并到 main：走一遍职业工程师每天在走的流程",
+      "把 Day1 写的创意设计文档，变成一个真的能跑的项目",
+      "写 plan、冲刺开发、互相审查对方的代码、把它合并进主干",
+      "明天结束时，每个队的名字都会出现在一个真实项目的提交记录里"
+    ]
+  },
+  {
+    "section": "积分结算预告",
+    "type": "quote",
+    "text": "教师：“AI 做的每一步——” 全场：“我必须能讲清楚！” 教师：“明天，出货！散会！”",
+    "note": "收营口号（与 Day1 呼应，固定仪式）"
+  }
+]

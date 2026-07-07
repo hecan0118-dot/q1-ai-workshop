@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAY 3 板书 · 学生版 · Q1 AI Workshop</title>
+<style>
+:root{
+  --bg0:#121127; --bg1:#1b1940; --card:#221f4a; --card2:#2a2658;
+  --ink:#f5f4fc; --dim:#a9a7c8; --line:rgba(255,255,255,.10);
+  --a:#4f8cff; /* 运行时按环节覆盖 */
+  --good:#34d399; --bad:#fb7185;
+  --s0:#4f8cff; --s1:#ff4d9d; --s2:#a3e635; --s3:#fbbf24; --s4:#a78bfa; --s5:#22d3ee; --s6:#fb7185; --s7:#f97316;
+}
+*{margin:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:radial-gradient(140% 120% at 12% 0%,var(--bg1),var(--bg0) 62%);
+  color:var(--ink);overflow:hidden;
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;padding:clamp(28px,5vh,58px) clamp(30px,6vw,96px) 76px}
+/* 顶栏 */
+.top{display:flex;justify-content:space-between;align-items:center;flex:none;margin-bottom:clamp(14px,3vh,30px)}
+.top .brand{font-size:12px;letter-spacing:.24em;color:var(--dim);font-weight:700;text-transform:uppercase}
+.top .brand b{color:var(--a)}
+.top .sec{font-size:12px;letter-spacing:.06em;color:var(--dim);border:1px solid var(--line);padding:4px 12px;border-radius:20px}
+/* 幽灵页码 */
+.ghost{position:absolute;top:clamp(20px,4vh,50px);right:clamp(30px,6vw,90px);font-size:clamp(120px,20vw,240px);
+  font-weight:900;line-height:.8;color:var(--a);opacity:.06;letter-spacing:-.04em;z-index:0;font-variant-numeric:tabular-nums}
+.slide{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.slide.mid{justify-content:center}
+.slide::-webkit-scrollbar{width:7px}.slide::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:4px}
+.kicker{font-size:clamp(13px,1.5vw,16px);letter-spacing:.22em;text-transform:uppercase;color:var(--a);font-weight:800;margin-bottom:14px}
+h1.t{font-size:clamp(30px,5.6vw,64px);line-height:1.12;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+h2.t{font-size:clamp(24px,3.8vw,42px);line-height:1.18;font-weight:850;letter-spacing:-.01em;margin-bottom:6px;text-wrap:balance}
+.lead{font-size:clamp(16px,2vw,21px);color:var(--dim);line-height:1.6;max-width:64ch;margin:14px 0 4px}
+.accent-rule{width:64px;height:5px;background:var(--a);border-radius:3px;margin:20px 0}
+/* 封面 */
+.cover{display:flex;flex-direction:column;justify-content:center;height:100%;gap:6px}
+.cover .big{font-size:clamp(40px,8vw,96px);font-weight:900;line-height:1.06;letter-spacing:-.02em}
+.cover .sub{font-size:clamp(17px,2.2vw,24px);color:var(--dim);margin-top:20px;max-width:56ch;line-height:1.55}
+.cover .num{position:absolute;left:0;bottom:8%;font-size:clamp(70px,13vw,150px);font-weight:900;color:var(--a);opacity:.12;line-height:.8;z-index:-1}
+/* 要点 bullets */
+.bul{list-style:none;display:flex;flex-direction:column;gap:14px;margin-top:22px;max-width:66ch}
+.bul li{position:relative;padding-left:34px;font-size:clamp(16px,1.9vw,20px);line-height:1.5}
+.bul li::before{content:"";position:absolute;left:0;top:.55em;width:14px;height:14px;background:var(--a);
+  border-radius:3px;transform:rotate(45deg)}
+.bul li b,.bul li strong{color:var(--a)}
+/* 表格 */
+.tbl-wrap{margin-top:22px;overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:clamp(14px,1.6vw,18px);min-width:520px}
+th,td{padding:14px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);line-height:1.45}
+th{background:var(--a);color:#0d0c1f;font-weight:800;letter-spacing:.02em}
+th:first-child{border-top-left-radius:0}
+td{color:var(--ink)}
+tr td:first-child{font-weight:700}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.035)}
+tbody tr:last-child td{border-bottom:none}
+.tnote{color:var(--dim);font-size:14px;margin-top:12px}
+/* 金句 */
+.quote{height:100%;display:flex;flex-direction:column;justify-content:center;position:relative}
+.quote .mark{font-size:clamp(90px,16vw,190px);line-height:.6;color:var(--a);opacity:.22;font-weight:900;font-family:Georgia,serif;margin-bottom:-.15em}
+.quote blockquote{font-size:clamp(28px,5vw,58px);font-weight:850;line-height:1.22;letter-spacing:-.01em;max-width:22ch;text-wrap:balance}
+.quote .qnote{color:var(--dim);font-size:clamp(16px,1.9vw,21px);margin-top:26px;max-width:52ch;line-height:1.55;padding-left:4px;border-left:4px solid var(--a);padding:4px 0 4px 16px}
+/* 流程 steps */
+.steps{display:grid;gap:14px;margin-top:24px}
+.steps.cols2{grid-template-columns:1fr 1fr}
+.steps.cols3{grid-template-columns:repeat(3,1fr)}
+.steps.cols2{gap:11px}
+.steps.cols2 .step{padding:13px 16px;gap:13px}
+.steps.cols2 .step .sd{margin-top:3px;line-height:1.42}
+.steps.cols2 .step .n{width:34px;height:34px;font-size:17px;border-radius:9px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;gap:16px;align-items:flex-start;position:relative;overflow:hidden}
+.step .n{flex:none;width:40px;height:40px;border-radius:11px;background:var(--a);color:#0d0c1f;font-weight:900;
+  font-size:19px;display:flex;align-items:center;justify-content:center}
+.step .sl{font-size:clamp(16px,1.9vw,21px);font-weight:800;line-height:1.3}
+.step .sd{font-size:clamp(13.5px,1.55vw,16px);color:var(--dim);line-height:1.5;margin-top:4px}
+/* 差好对比 */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.cmp .col{border-radius:18px;padding:22px 24px;border:1px solid var(--line)}
+.cmp .bad{background:rgba(251,113,133,.09);border-color:rgba(251,113,133,.35)}
+.cmp .good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.38)}
+.cmp .lab{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;display:inline-flex;align-items:center;gap:8px}
+.cmp .bad .lab{color:var(--bad)}.cmp .good .lab{color:var(--good)}
+.cmp .lab::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.cmp .txt{font-size:clamp(15px,1.8vw,19px);line-height:1.6}
+/* 命令 */
+.cmds{display:flex;flex-direction:column;gap:16px;margin-top:22px;max-width:82ch}
+.cmd{background:#0f0e22;border:1px solid var(--line);border-left:4px solid var(--a);border-radius:12px;overflow:hidden}
+.cmd .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(14px,1.7vw,17.5px);
+  color:#d7e4ff;padding:15px 18px;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.cmd .cn{font-size:14.5px;color:var(--dim);padding:10px 18px;border-top:1px solid var(--line);line-height:1.5}
+.cmd .cn b{color:var(--a)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:rgba(255,255,255,.08);
+  color:var(--a);padding:1px 7px;border-radius:5px}
+strong{color:var(--a);font-weight:800}
+/* 底部 */
+.foot{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.06);z-index:5}
+.foot i{display:block;height:100%;background:var(--a);transition:width .3s}
+.nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:20}
+.nav button{background:rgba(34,31,74,.85);color:var(--ink);border:1px solid var(--line);padding:8px 15px;
+  font-size:13px;font-weight:700;border-radius:22px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px)}
+.nav button:hover{border-color:var(--a);color:var(--a)}
+.nav .cnt{color:var(--dim);font-size:12px;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{position:fixed;top:10px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.28);z-index:20;letter-spacing:.03em}
+button:focus-visible,.ov-card:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+/* 目录 */
+#ov{position:fixed;inset:0;background:rgba(10,9,26,.97);z-index:50;overflow-y:auto;padding:44px 26px;display:none}
+#ov.on{display:block}
+#ov h2{text-align:center;font-size:26px;margin-bottom:6px}
+#ov .oh{text-align:center;color:var(--dim);font-size:13px;margin-bottom:26px}
+.ovsec{max-width:1080px;margin:0 auto 20px}
+.ovsec .on2{font-weight:800;font-size:14px;margin-bottom:9px;letter-spacing:.04em;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ovc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;font-size:12px;color:var(--dim);min-height:50px}
+.ovc:hover{border-color:var(--ink);color:var(--ink)}
+.ovc b{display:block;font-size:11px;margin-bottom:3px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.slide>*{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:680px){
+  #stage{padding:20px 20px 70px}
+  .steps.cols2,.steps.cols3{grid-template-columns:1fr}
+  .cmp{grid-template-columns:1fr}
+}
+@media print{
+  body{overflow:visible;background:#fff;color:#111}
+  #stage{position:static;height:auto;min-height:100vh;page-break-after:always;padding:40px}
+  .ghost,.foot,.nav,.hint,#ov{display:none!important}
+  h1.t,h2.t,.cover .big,.quote blockquote{color:#111}
+  .lead,.dim,.step .sd,.cmp .txt{color:#333}
+  .step,.cmd{background:#f6f6fb}.cmd .code{color:#123}
+}
+</style>
+</head>
+<body>
+<div class="hint">← → 翻页　O 目录　F 全屏　Home/End 首末页</div>
+<div id="stage">
+  <div class="ghost" id="ghost">01</div>
+  <div class="top">
+    <div class="brand">Q1 AI WORKSHOP · <b>DAY 3</b> · 板书</div>
+    <div class="sec" id="secTag"></div>
+  </div>
+  <div class="slide" id="slide"></div>
+</div>
+<div class="foot"><i id="prog"></i></div>
+<div class="nav">
+  <button id="prev">← 上一页</button>
+  <span class="cnt" id="cnt"></span>
+  <button id="ovBtn">目录</button>
+  <button id="next">下一页 →</button>
+</div>
+<div id="ov"><h2>DAY 3 学生板书 · 目录</h2><div class="oh">点击卡片跳转 · 再按 O 或 Esc 关闭</div><div id="ovBody"></div></div>
+<script>
+const SLIDES=[{"section": "总览", "type": "cover", "kicker": "DAY 3", "title": "初级开发入门：像工程师一样出货", "subtitle": "选题 → 学两招 → 写 plan → 冲刺 → 互审 PR → merge 到 main → Demo Day"}, {"section": "总览", "type": "point", "title": "当日目标", "lead": "今天你不是学员，是开发者", "bullets": ["说出 Agent Engineering 核心口诀：大模型只认识窗口里的 token，窗口外 = 不存在；并解释为什么 plan.md 是“游戏存档点”", "走完 7 步主循环：捕获想法 → brainstorm → 写 plan → 执行 → 互审 → ship → 沉淀成 skill", "完成一次真实的 Git 全流程：分支 → 改文件 → commit → push → PR → 互审 → merge 到 main → 删分支", "体验角色反转：你当“信号源”（提需求、看 diff、做决策），Claude 当“打字员”", "公开演讲 3 分钟展示 MVP 作品，接受 /q1-judge Agent 终评"]}, {"section": "总览", "type": "point", "title": "当日产出物（今日战利品）", "lead": "今天结束，每队要带走这些", "bullets": ["plan.md（带 checkbox 验收标准）：教师检查有验收标准才放行进入开发", "MVP 项目（合并进 main）：2:15 检查点能跑；3:00 前 PR 已合并", "至少 1 条 review 意见：在对方 PR 页面可见", "Demo Day 演讲 + /q1-judge 终评报告：现场投屏完成", "奖项与徽章：每队至少有一项可争荣誉"]}, {"section": "总览", "type": "quote", "text": "今天结束的时候，你们每队会有一个真正合并进 main 分支的项目，跟全世界工程师出货的流程一模一样。", "note": "三天弧线：Day1 学会提问 → Day2 学会学习和表达 → Day3 学会出货"}, {"section": "总览", "type": "cover", "kicker": "环节 01", "title": "复盘 + 选题讨论", "subtitle": "先定今天真正要做的项目，锁定首任 driver/navigator 分工"}, {"section": "总览", "type": "point", "title": "选题规则一句话", "lead": "每队手里两份 Day1 创意文档，选出一个今天真正做出来的", "bullets": ["三个选项：做 A / 做 B / 把两个杂交合体成更酷的一个", "铁规则：被选中创意的主人 = 首任 navigator（不碰键盘）——创意是你的，但项目是你们俩的", "报题格式（20 秒）：“我们队做 ___，最小可跑版本是 ___，首任 navigator 是 ___”", "砍到最小：今天 2:15 之前必须能跑，先做保底版，跑通了再往上加"]}, {"section": "总览", "type": "quote", "text": "杂交不是妥协，是升级。打字速度测试 + 我的猫主页 → 打字喂猫游戏：打对一个单词，屏幕上的猫吃到一条鱼。", "note": "教师口袋案例——两个想法杂交，往往比单选更有意思"}, {"section": "Agent Engineering", "type": "cover", "kicker": "环节 02", "title": "讲授①：Agent Engineering", "subtitle": "今天最值钱的一课：为什么 AI 会失忆，怎么让它永远不忘记你要什么"}, {"section": "Agent Engineering", "type": "quote", "text": "大模型是无状态纯函数，只认识当前上下文窗口里的 token，窗口外，等于不存在。", "note": "金鱼缸类比：鱼缸就是窗口，缸外的世界不存在；聊得越长，最早的东西被挤出去——那一刻它就彻底不存在了（上下文坍缩）"}, {"section": "Agent Engineering", "type": "point", "title": "plan.md = 游戏存档点", "lead": "把重要的东西写进文件——文件在磁盘上，永远不会被挤出鱼缸", "bullets": ["打游戏你们都懂：BOSS 战之前先存档，死了不用从头再来，读档就行", "AI 失忆了、会话崩了、换台电脑了——新开一个会话，说“按这份 plan.md 继续”，满血复活", "文件 = 外置记忆：需要的时候让它重新读一遍就行", "CLAUDE.md 是每局自动带进鱼缸的“随身说明书”，plan.md 是这一仗的“战斗存档”——一个常驻，一个专用"]}, {"section": "Agent Engineering", "type": "quote", "text": "直接要成品 = 逼它走捷径；先计划再执行 = 每次都做深度版。", "note": "测试时计算：AI 靠“吐 token”思考，每吐一个字都是一步计算。先写计划 = 从“5 分钟口算”变成“给草稿纸慢慢演算”——思考的 token 越多，答案质量越高"}, {"section": "Agent Engineering", "type": "flow", "title": "7 步主循环（专业选手每天转的循环）", "note": "黄金法则：除了一行改动，永远先有 plan.md", "steps": [{"label": "① 捕获想法", "desc": "灵感、报错、截图、语音——越原始越好，别预先总结。你以为没用的细节，往往正是 AI 需要的线索。报错整段截图扔进去"}, {"label": "② brainstorm", "desc": "想法说不清楚？先让 AI 陪你头脑风暴，问清楚再动手——就是 Day1 的 office-hours"}, {"label": "③ 写 plan", "desc": "plan 是缰绳——没缰绳的 agent 会偷工减料提前收工，跟没缰绳的马一样跑哪算哪"}, {"label": "④ 执行", "desc": "写 plan，但别自己去读 300 行的 plan，那是 agent 的作业。看不懂就内联追问：“这段 TLDR”“eli5 给我解释”"}, {"label": "⑤ 多模型互审", "desc": "让另一个独立的 AI 挑刺，开局一句话：“默认假设它有 bug，找出来”。独立视角永远强过自卖自夸"}, {"label": "⑥ Ship", "desc": "合并、发布、见人。没 ship 的代码等于不存在"}, {"label": "⑦ 沉淀成 skill", "desc": "任何事你做过两次，就把它写成 skill，第三次一个命令搞定。这就是复利——今天的你在给下个月的你打工"}]}, {"section": "Agent Engineering", "type": "quote", "text": "你的工作是当信号源——出品味、定方向、看到偏了就拉回来（react and redirect）。你不是打字员。打字员这个岗位，已经被 Claude 应聘走了。", "note": "角色反转：以前程序员 80% 时间敲代码、20% 时间想；agent 时代整个翻过来——AI 负责敲，你负责想"}, {"section": "Agent Engineering", "type": "point", "title": "反模式清单（上）：念一条，全场喊“反！”", "lead": "这些都是错的，你能说出为什么反吗？", "bullets": ["任务挺大，不写 plan 直接开干 → 反！没缰绳，偷工减料", "AI 写了 300 行 plan，我逐行读完才安心 → 反！那是 agent 的作业，你看验收标准就行", "报错太长，我总结成一句话发给它 → 反！有损压缩，扔原始报错"]}, {"section": "Agent Engineering", "type": "point", "title": "反模式清单（下）：念一条，全场喊“反！”", "lead": "这些也都是错的，你能说出为什么反吗？", "bullets": ["让写代码的 AI 自己检查自己 → 反！单模型自证，要独立视角", "一个会话从早干到晚 → 反！上下文坍缩，存档点呢？", "开 YOLO 模式让它随便干，省得按 y → 反！安全红线，写操作必须看 diff"]}, {"section": "Git 工作流", "type": "cover", "kicker": "环节 03", "title": "讲授②+演示：Git 工作流", "subtitle": "全世界几千万开发者共用同一套交货流程——脏活累活，Claude 替你干"}, {"section": "Git 工作流", "type": "quote", "text": "main 分支就是正片——剪好、随时能上映，神圣不可侵犯。想加新剧情，开一个草稿本（分支），随便折腾，正片毫发无伤。", "note": "剧组类比：commit = 拍板留档（游戏存档，随时能回退）；push = 上传到剧组云端；PR = “导演，请审我这段片子”；merge = 合进正片"}, {"section": "Git 工作流", "type": "flow", "title": "一行图：全世界工程师每天走的流水线", "note": "main = 正片　分支 = 草稿本　PR = 请导演审片", "steps": [{"label": "分支", "desc": "开一个草稿本，在上面随便折腾，正片不受影响"}, {"label": "改文件", "desc": "在草稿本上改东西，看 diff（红删绿加），按 y 通过"}, {"label": "commit（存档）", "desc": "每完成一小段拍板留档，随时能回退"}, {"label": "push（上传）", "desc": "把草稿本上传到剧组云端"}, {"label": "PR（申请审片）", "desc": "发申请：“导演，请审我这段片子”"}, {"label": "merge 到 main", "desc": "导演看完说 OK，合进正片；草稿本用完即扔"}]}, {"section": "Git 工作流", "type": "command", "title": "现场完整演示序列（在 q1-demo-git 仓库走一遍）", "lead": "每一步先念台词再敲——看好 Claude 的保护机制", "cmds": [{"code": "cd ~/q1-demo-git && claude", "note": "进入教师演示仓库，启动 Claude"}, {"code": "我现在在哪个分支？", "note": "Claude 跑 git branch，显示 * main——我们现在站在正片上"}, {"code": "给 index.html 加一个大标题「Q1 AI WORKSHOP」，字体要醒目", "note": "我根本没说开分支，Claude 发现在 main 上，自己先提议开一个新分支再改——这是它的保护机制"}, {"code": "帮我 commit，提交信息你来写，写清楚这次改了什么", "note": "连提交信息都让它写，它比你写得规范。默认不会主动帮你 commit/push，除非你明确开口"}, {"code": "push 之前，先给我看这个分支相对 main 的完整 diff", "note": "确认没夹带奇怪的文件——比如密码、比如 8 个 G 的视频。确认无误，发货"}, {"code": "push 上去，然后开一个 PR，PR 描述你来写", "note": "Claude 跑 git push -u origin add-title + gh pr create，输出一个 PR 链接"}, {"code": "帮我切回 main 并拉取最新代码，删掉本地的旧分支", "note": "浏览器点 Merge → Delete branch 后，回本地收尾：git checkout main && git pull && git branch -d add-title"}]}, {"section": "Git 工作流", "type": "point", "title": "Claude 的保护机制 + 新手安全三习惯", "lead": "方向盘始终在你手里，但你要当保险丝", "bullets": ["保护机制：Claude 知道不能直接在正片（main）上动刀，会默认先开新分支；默认不会主动帮你 commit 和 push——除非你明确开口", "① push/PR 之前，先看 git diff——发出去就是公开，看一眼再发", "② 一任务一分支——草稿本别混用，A 功能的草稿里画 B 的图，导演会疯", "③ 提交信息让 Claude 写——它写得比你规范，你只负责检查它没瞎说", "偷懒版 /ship 一条龙：自动跑测试 → 带你审 diff → 更新 CHANGELOG → commit → push → 开 PR，一个命令全包"]}, {"section": "写 plan", "type": "cover", "kicker": "环节 04", "title": "实操①：写 plan", "subtitle": "接下来 15 分钟，一行代码都不许写——我们先拉缰绳"}, {"section": "写 plan", "type": "quote", "text": "plan 是缰绳。没缰绳的马跑哪算哪。", "note": "验收标准就是你跟 AI 签的合同条款，条款你必须亲自过目。别自己逐行读 plan，那是 agent 的作业——你只检查两样：① 它理解的“问题”是不是你要的；② 验收标准那几行 checkbox"}, {"section": "写 plan", "type": "command", "title": "plan 提示词模板（原样发给 Claude）", "lead": "[描述] 换成你们的项目——必须是早上登记表上砍过的最小版本", "cmds": [{"code": "为下面这个任务写一份 plan.md，先并行研究再动笔：\n读相关代码总结现有约定和模式；\n列出问题是什么、采用的方案、要改哪些文件；\n写带 checkbox 的验收标准。\n任务：[描述]。\n写完别执行，等我说开始。", "note": "末句“写完别执行”是防线，防止 Claude 写完 plan 直接开跑"}]}, {"section": "写 plan", "type": "point", "title": "放行标准（举手叫老师验收）", "lead": "没有 checkbox 验收标准的，一律打回重写", "bullets": ["✅ plan.md 存在", "✅ 有「问题 / 方案 / 要改的文件」三段", "✅ 验收标准是 checkbox（- [ ]），且每条可验证（能打勾 / 打不了勾）", "✅ 队内两人都能口头说出验收标准前两条", "反例：“页面美观”不算验收标准（机器没法打勾）→ 改成“打开页面能看到 X，点击 Y 会发生 Z”"]}, {"section": "写 plan", "type": "command", "title": "执行模板（验收通过后发给 Claude）", "lead": "记住角色：driver 操作，navigator 盯着验收标准一条条对", "cmds": [{"code": "按这份 plan.md 执行，逐条完成验收标准，每完成一项打勾。\n遇到 plan 没覆盖的情况停下来问我，别自己瞎猜。", "note": "10 分钟一轮换，2:15 必须有能跑的东西"}]}, {"section": "冲刺开发", "type": "cover", "kicker": "环节 05", "title": "实操②：冲刺开发", "subtitle": "中途“Esc 演习”突袭 + 2:15 检查点：每队必须有能跑的东西"}, {"section": "冲刺开发", "type": "point", "title": "结对纪律三条", "lead": "开工令：三条纪律再念一遍", "bullets": ["① 10 分钟轮换——铃一响立刻换手；navigator 的任务是拿着 plan 对验收标准，看到 AI 偏了就喊停", "② 确认你们在新分支上——不在就先开分支，问一句“我现在在哪个分支”就知道", "③ 2:15 每队必须有能跑的东西——能跑 = 打开不报错 + 至少一个交互动作有反应", "课堂铁律：AI 做的每一步，你必须能向同伴讲清楚才算完成", "navigator 每轮至少问 driver 两个问题：“刚才这个 diff 改了什么？为什么？”“验收标准现在打了几个勾？”"]}, {"section": "冲刺开发", "type": "quote", "text": "Esc 不是事故按钮，是方向盘。敢打断，才配当信号源。", "note": "Esc 演习：客户临时改需求，真实世界的需求永远会中途变。AI 正跑得欢时你不敢打断，它就会把错误方向执行到底。打断 ≠ 重来，上下文还在"}, {"section": "冲刺开发", "type": "command", "title": "急救包（卡住时按顺序试）", "lead": "会话失忆 / 崩溃 = 最佳教学时刻：存档点生效，读档满血复活", "cmds": [{"code": "现在验收标准完成到第几条了？把 plan.md 里已完成的打上勾，\n然后告诉我下一步卡在哪", "note": "① 先让它盘点进度、定位卡点"}, {"code": "（把整段报错原样粘贴）这个报错是什么意思？eli5", "note": "② 卡死时——原始报错最值钱，别自己总结"}, {"code": "这个功能先降级：用最笨但最稳的方式实现，能跑就行", "note": "③ 降级：ship 一个小而能跑的，永远好过抱着一个大而崩的"}, {"code": "claude   # 新开会话\n读 plan.md，从第一个没打勾的验收标准继续执行", "note": "会话崩了——新会话读档，满血复活。上午那节课就是为这一刻上的"}]}, {"section": "互审 PR", "type": "cover", "kicker": "环节 07", "title": "实操③：互审 PR + 合并", "subtitle": "今天最像真实工程师的一段——对代码狠，对人好"}, {"section": "互审 PR", "type": "quote", "text": "默认假设它有 bug，把它找出来，尤其是边界情况。", "note": "codex challenge 精神。边界情况 = 没人正常这么用、但一定有人会这么用的情况：输入空的、连点一百下、把窗口拉到手机那么窄。独立视角永远强过自我检查——你自己查自己的作业，查不出错"}, {"section": "互审 PR", "type": "command", "title": "五步实战模板（逐句发给 Claude）", "lead": "全程你只做两件事：说清要什么 + 每个关键节点看一眼", "cmds": [{"code": "① 「我想把 X 功能合进 main，先给我看这次要提交哪些文件、有没有不该提交的」\n② 它出方案 → 你审一眼（不该提交的：密码/巨型文件/无关改动）\n③ 「帮我 commit，提交信息写清楚」\n④ 「push 上去开个 PR」 ←—— push 前先看 diff！\n⑤ 打开 PR 页面看 diff → 等对方 review → 修复/回复 → Merge → 删分支", "note": "偷懒版：/ship 一条龙（测试→审 diff→CHANGELOG→commit→push→开 PR）"}, {"code": "帮我看这个 PR 有没有 bug 和边界情况问题：<粘贴 PR 链接>\n默认假设它有 bug。列出可疑点，每条说明怎么复现。", "note": "审查方用 AI 当放大镜。规则：只能提交你自己看懂并认同的那条（讲不清楚不算完成）"}]}, {"section": "互审 PR", "type": "point", "title": "审查方口袋三问", "lead": "找不到问题时，这三问现场试一遍，几乎必出一条", "bullets": ["输入为空 / 超长会怎样？", "连续快速操作会怎样？", "窗口缩到手机宽度会怎样？", "被审方义务：每条意见必须回应（修复 or 说明），不许已读不回", "礼仪红线：意见针对代码不针对人——把“你写错了”改成“这里空输入会报错”"]}, {"section": "互审 PR", "type": "compare", "title": "一条合格的 review 意见长什么样", "note": "合格的意见 = 具体位置 + 复现步骤 + 预期 vs 实际。给别人挑刺挑得专业，是工程师最被尊重的能力之一", "bad": {"label": "❌ 不合格", "text": "「写得不错！」「感觉有点乱」——纯夸奖不计，也不指出任何具体问题"}, "good": {"label": "✅ 合格", "text": "「输入框里直接按回车（空输入）时，控制台报错 TypeError: word is undefined，游戏卡死。复现：打开页面→什么都不输→按回车。建议：提交前判空。」"}}, {"section": "Demo Day", "type": "cover", "kicker": "环节 08", "title": "Demo Day", "subtitle": "在硅谷，Demo Day 是创业者向全世界证明自己的日子。今天这里就是你们的硅谷"}, {"section": "Demo Day", "type": "flow", "title": "黄金三分钟结构（想拿演讲分的记好）", "note": "3 分钟 demo 上限不变，超时响铃；然后 2 分钟问答，台下任何人都可以提问", "steps": [{"label": "第 1 分钟", "desc": "它是什么、给谁用、为什么酷——讲人话，别念代码"}, {"label": "第 2 分钟", "desc": "现场演示核心交互——就演最好的那一下"}, {"label": "第 3 分钟", "desc": "今天你们经历了什么：plan 怎么写的、哪里翻车了、Esc 演习改了什么、互审被抓出什么 bug"}]}, {"section": "Demo Day", "type": "quote", "text": "说真话的翻车故事，比装完美加分得多。翻车不扣分，处理翻车的方式才算分。", "note": "别忘了我们有“最佳翻车恢复奖”"}, {"section": "Demo Day", "type": "command", "title": "/q1-judge 终评（每队 demo 结束后）", "lead": "把作品文件夹从访达拖进终端，路径自动填入", "cmds": [{"code": "claude\n/q1-judge /Users/teamA/q1-teamA", "note": "霓虹 ASCII 点亮 → SCANNING PROJECT 矩阵雨 → 五维进度条充能 → JUDGMENT INCOMING。它会真的读你们每一个文件，打分带证据，批评带改法。毒舌，但讲理"}, {"code": "帮我切到 checkpoint-can-run 这个 tag，用这个版本演示", "note": "演示保险：demo 用 merge 后的 main；万一现场崩，切 tag 兜底"}]}, {"section": "Demo Day", "type": "point", "title": "五维评分 + 演讲分", "lead": "/q1-judge 五维加权分 + 教师演讲分，两个数字都封存到颁奖", "bullets": ["五维（权重）：选题贴合 20% / 学习掌握 20% / 完成度 25% / 审美体验 15% / 技术力 20%", "每维 0-100 分 + 2 条证据引用 + 1 条改进建议——每条批评都配“怎么改到 90 分”", "演讲分四栏：表达清晰 40 / 演示效果 30 / 问答应对 20 / 时间控制 10（折算 0-100）", "两人都必须开口（至少各讲一段），只有一人讲的队表达分打八折", "生成 report-<队名>.html 雷达图报告，颁奖环节投屏用"]}, {"section": "颁奖结营", "type": "cover", "kicker": "环节 09", "title": "颁奖 + 结营", "subtitle": "作品硬、演讲稳、积分厚——三个数字加权到一起，见分晓"}, {"section": "颁奖结营", "type": "table", "title": "综合分公式", "note": "为什么积分封顶？因为我们奖励的是作品，积分是助攻不是主角", "headers": ["构成项", "权重 / 上限"], "rows": [["Agent 五维加权分", "×70%"], ["教师演讲分", "×30%"], ["积分折算", "封顶 +5"], ["综合分", "= Agent 分 ×0.7 + 演讲分 ×0.3 + 折算分"]]}, {"section": "颁奖结营", "type": "point", "title": "奖项设置", "lead": "保证每队都有可争荣誉——零空手队伍", "bullets": ["总冠军：综合分第一", "最佳审美 / 最佳技术冒险 / 最佳演讲 / 最佳翻车恢复：四个单项奖", "评委会特别表彰兜底：从 judge 报告挑最高维度现场加奖（如“最快缰绳奖”“最佳边界猎手”）", "徽章猎人：全场徽章总数第一的队（纯荣誉，不计分）"]}, {"section": "颁奖结营", "type": "quote", "text": "做过两次的事，做成 skill——这就是复利。", "note": "别人的一天永远是 24 小时，会沉淀的人，今天的自己在给下个月的自己打工，一年后你和同龄人之间就是指数曲线和直线的差距"}, {"section": "颁奖结营", "type": "quote", "text": "提问、学习、出货——这三件事循环起来，就是一个工程师的一生，也是任何创造者的一生。", "note": "AI 时代最不值钱的是打字，最值钱的是品味和方向。工具会一直换，这个能力谁也拿不走。你们的仓库不会关——回家开个新分支，继续折腾"}];
+const ACC=['--s0','--s1','--s2','--s3','--s4','--s5','--s6','--s7'];
+// 按 section 分组 + 分配强调色
+const secOrder=[];const secColor={};
+SLIDES.forEach(s=>{if(!secOrder.includes(s.section))secOrder.push(s.section);});
+secOrder.forEach((s,i)=>secColor[s]=`var(${ACC[i%ACC.length]})`);
+let cur=0;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function inl(s){ // 允许 **bold** 和 `code`，其余转义
+  s=esc(s);
+  s=s.replace(/`([^`]+)`/g,(m,x)=>'<code>'+x+'</code>');
+  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  return s;
+}
+function render(){
+  const s=SLIDES[cur];
+  document.documentElement.style.setProperty('--a',secColor[s.section]);
+  $('secTag').textContent=s.section;
+  $('ghost').textContent=String(cur+1).padStart(2,'0');
+  $('cnt').textContent=`${cur+1} / ${SLIDES.length}`;
+  $('prog').style.width=((cur+1)/SLIDES.length*100)+'%';
+  const el=$('slide');el.classList.toggle('mid',s.type==='cover'||s.type==='quote');
+  el.innerHTML=body(s);el.scrollTop=0;
+  // 重触发动画
+  el.querySelectorAll('.slide>*').forEach(n=>{});
+}
+function body(s){
+  if(s.type==='cover') return `<div class="cover"><div class="num">${esc((cur+1).toString().padStart(2,'0'))}</div>`+
+    `<div class="kicker">${esc(s.kicker||'')}</div><div class="big">${inl(s.title)}</div>`+
+    (s.subtitle?`<div class="sub">${inl(s.subtitle)}</div>`:'')+`</div>`;
+  if(s.type==='point'){
+    const b=(s.bullets||[]).map(x=>`<li>${inl(x)}</li>`).join('');
+    return head(s.title)+ (s.lead?`<div class="lead">${inl(s.lead)}</div>`:'')+
+      `<div class="accent-rule"></div><ul class="bul">${b}</ul>`;
+  }
+  if(s.type==='table'){
+    const th=(s.headers||[]).map(h=>`<th>${inl(h)}</th>`).join('');
+    const tr=(s.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('');
+    return head(s.title)+`<div class="tbl-wrap"><table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`+
+      (s.note?`<div class="tnote">${inl(s.note)}</div>`:'');
+  }
+  if(s.type==='quote') return `<div class="quote"><div class="mark">&ldquo;</div>`+
+    `<blockquote>${inl(s.text)}</blockquote>`+(s.note?`<div class="qnote">${inl(s.note)}</div>`:'')+`</div>`;
+  if(s.type==='flow'){
+    const n=(s.steps||[]).length;const cls=n>=6?'cols2':(n===5?'':(n===4?'cols2':(n===3?'cols3':(n===2?'cols2':''))));
+    const st=(s.steps||[]).map((x,i)=>`<div class="step"><div class="n">${i+1}</div><div><div class="sl">${inl(x.label)}</div>`+
+      (x.desc?`<div class="sd">${inl(x.desc)}</div>`:'')+`</div></div>`).join('');
+    return head(s.title)+(s.note?`<div class="lead">${inl(s.note)}</div>`:'')+`<div class="steps ${cls}">${st}</div>`;
+  }
+  if(s.type==='compare') return head(s.title)+(s.note?`<div class="lead">${inl(s.note)}</div>`:'')+
+    `<div class="cmp"><div class="col bad"><div class="lab">${esc(s.bad.label||'差')}</div><div class="txt">${inl(s.bad.text)}</div></div>`+
+    `<div class="col good"><div class="lab">${esc(s.good.label||'好')}</div><div class="txt">${inl(s.good.text)}</div></div></div>`;
+  if(s.type==='command'){
+    const c=(s.cmds||[]).map(x=>`<div class="cmd"><div class="code">${esc(x.code)}</div>`+
+      (x.note?`<div class="cn">${inl(x.note)}</div>`:'')+`</div>`).join('');
+    return head(s.title)+(s.lead?`<div class="lead">${inl(s.lead)}</div>`:'')+`<div class="cmds">${c}</div>`;
+  }
+  return head(s.title||'');
+}
+function head(t){return `<div class="kicker">${esc(SLIDES[cur].section)}</div><h2 class="t">${inl(t)}</h2>`;}
+function go(n){cur=Math.max(0,Math.min(SLIDES.length-1,n));render();}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('ovBtn').onclick=tov;
+function tov(){$('ov').classList.toggle('on');}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(cur+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(SLIDES.length-1);
+  else if(e.key==='o'||e.key==='O')tov();
+  else if(e.key==='Escape')$('ov').classList.remove('on');
+  else if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}
+});
+let tx=0;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));},{passive:true});
+// 目录
+const ovb=$('ovBody');
+secOrder.forEach(sec=>{
+  const idxs=SLIDES.map((s,i)=>i).filter(i=>SLIDES[i].section===sec);
+  const cards=idxs.map(i=>{const s=SLIDES[i];const tt=s.title||s.text||s.subtitle||'';
+    return `<div class="ovc" data-i="${i}" style="border-left:3px solid ${secColor[sec]}"><b style="color:${secColor[sec]}">${i+1}${s.type==='cover'?' · 封面':''}</b>${esc(tt).slice(0,38)}</div>`;}).join('');
+  const d=document.createElement('div');d.className='ovsec';
+  d.innerHTML=`<div class="on2" style="color:${secColor[sec]}">${esc(sec)}</div><div class="ovg">${cards}</div>`;
+  ovb.appendChild(d);
+});
+ovb.addEventListener('click',e=>{const c=e.target.closest('.ovc');if(c){go(+c.dataset.i);tov();}});
+render();
+</script>
+</body>
+</html>
