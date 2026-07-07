@@ -1,0 +1,1355 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q1 AI Workshop 竞技场</title>
+<style>
+:root{
+  --sky0:#0B1026; --sky1:#1B2A6B;
+  --panel:#33417A; --panel-hi:#5A6CB2; --panel-lo:#1F2952; --ink:#0E0E1A;
+  --wood:#A8724A; --wood-d:#6B4226; --wood-x:#3E2412;
+  --gold:#FFD700; --gold-d:#B8860B; --gold-hi:#FFF3B0;
+  --sel:#F7D51D; --hp:#D83B3B; --mp:#3B6BD8;
+  --gsrc:#FF9933; --gsrc-bg:#1A1A1A;
+  --tx:#F2F4FF; --tx2:#B8C4E8;
+}
+*{margin:0;box-sizing:border-box}
+html{background:var(--sky0)}
+body{
+  min-height:100vh;color:var(--tx);
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,var(--sky0) 0%,#111A45 55%,var(--sky1) 100%);
+  overflow-x:hidden;
+}
+.stars,.stars2{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars{box-shadow:8vw 12vh 0 1px #fff,22vw 6vh 0 1px #cfd8ff,37vw 18vh 0 1px #fff,51vw 9vh 0 1px #ffe9a8,66vw 15vh 0 1px #fff,81vw 7vh 0 1px #cfd8ff,93vw 20vh 0 1px #fff,14vw 26vh 0 1px #fff,73vw 28vh 0 1px #ffe9a8,45vw 30vh 0 1px #fff;width:2px;height:2px;background:#fff;animation:tw 3s steps(2) infinite}
+.stars2{box-shadow:12vw 40vh 0 1px #8ea2ff,30vw 35vh 0 1px #fff,58vw 44vh 0 1px #fff,88vw 38vh 0 1px #8ea2ff,70vw 52vh 0 1px #fff,5vw 55vh 0 1px #fff;width:1px;height:1px;background:transparent;animation:tw 4s steps(2) infinite reverse}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+.ground{position:fixed;left:0;right:0;bottom:0;height:26px;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,#4CB050 0 8px,#2E7D32 8px 10px,#8C5A2B 10px 18px,#5C3A17 18px 100%)}
+.moon{position:fixed;top:6vh;right:7vw;width:54px;height:54px;z-index:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle at 38% 38%,#FFF6D8,#F2E4A0 60%,#D9C878);
+  box-shadow:0 0 26px 6px rgba(255,243,176,.28),inset -8px -6px 0 rgba(180,150,60,.25);image-rendering:pixelated}
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:20px 14px 70px}
+
+.px-t{text-shadow:2px 2px 0 #000}
+.panel{
+  background:var(--panel);border:2px solid var(--ink);position:relative;
+  clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+  box-shadow:inset 0 2px 0 var(--panel-hi),inset 0 -2px 0 var(--panel-lo);
+  padding:14px;
+}
+.wood-board{
+  background:#54545F;border:6px solid var(--wood-d);outline:2px solid var(--wood-x);
+  box-shadow:inset 0 0 0 2px var(--wood-x),inset 0 4px 0 rgba(255,255,255,.08);
+  padding:16px;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 8px);
+}
+h1,h2,h3{text-wrap:balance}
+button{font-family:inherit;cursor:pointer}
+.btn{
+  background:var(--wood);border:2px solid var(--wood-x);color:#fff;
+  padding:8px 16px;font-weight:800;font-size:14px;text-shadow:1px 1px 0 #000;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -3px 0 var(--wood-d);
+}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
+.btn:focus-visible,.slot:focus-visible,.tab:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.btn.gold{background:var(--gold-d);border-color:#5c4300;box-shadow:inset 0 2px 0 var(--gold-hi),inset 0 -3px 0 #7a5a00}
+.btn.small{padding:4px 10px;font-size:12px}
+.btn.danger{background:#8c2b2b;border-color:#3e1212;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -3px 0 #5c1717}
+
+header{text-align:center;margin-bottom:14px}
+.logo{width:min(560px,92%);display:block;margin:0 auto}
+.subtitle{color:var(--tx2);font-size:13px;letter-spacing:.3em;margin-top:2px}
+
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 18px}
+.tab{
+  background:var(--panel);border:2px solid var(--ink);color:var(--tx2);
+  padding:8px 14px;font-weight:800;font-size:14px;text-shadow:1px 1px 0 #000;
+  box-shadow:inset 0 2px 0 var(--panel-hi),inset 0 -2px 0 var(--panel-lo);
+}
+.tab.on{background:var(--wood);color:#fff;border-color:var(--wood-x);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -2px 0 var(--wood-d)}
+.tab:hover{color:#fff}
+section{display:none}section.on{display:block}
+.sec-title{font-size:20px;color:var(--gold);margin-bottom:4px}
+.sec-sub{color:var(--tx2);font-size:13px;margin-bottom:14px;line-height:1.7}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.slot{
+  background:var(--panel);border:2px solid var(--ink);min-height:96px;
+  box-shadow:inset 0 2px 0 var(--panel-hi),inset 0 -2px 0 var(--panel-lo);
+  padding:10px;text-align:left;color:var(--tx);position:relative;
+  display:flex;flex-direction:column;gap:6px;justify-content:space-between;
+}
+.slot:hover{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel),inset 0 2px 0 var(--panel-hi)}
+.slot .no{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.1em}
+.slot .nm{font-weight:800;font-size:14px;line-height:1.45}
+.slot.done{filter:grayscale(.9) brightness(.6)}
+.slot.done::after{content:"√ 已完成";position:absolute;inset:auto 6px 6px auto;color:#8f8;font-size:11px;text-shadow:1px 1px 0 #000}
+
+dialog{border:none;background:transparent;padding:0;max-width:min(620px,94vw);width:100%}
+dialog::backdrop{background:rgba(4,6,20,.8)}
+.modal{position:relative}
+.modal .close{position:absolute;top:8px;right:8px}
+.q-bad{font-size:18px;font-weight:800;color:#FFB3B3;line-height:1.6;border-left:4px solid var(--hp);padding-left:10px;margin:10px 0}
+.q-scene{background:rgba(0,0,0,.28);border:1px solid var(--panel-lo);padding:10px 12px;font-size:14px;line-height:1.8;color:var(--tx2)}
+.q-model{background:rgba(20,60,30,.4);border:1px solid #2E7D32;padding:10px 12px;font-size:14px;line-height:1.8;margin-top:10px}
+.hidden{display:none}
+.rubric{font-size:12px;color:var(--tx2);line-height:1.8;margin-top:10px;border-top:1px dashed var(--panel-lo);padding-top:8px}
+
+.lb-row{
+  display:flex;align-items:center;gap:12px;padding:8px 12px;margin-bottom:8px;flex-wrap:wrap;
+  background:var(--panel);border:2px solid var(--ink);
+  box-shadow:inset 0 2px 0 var(--panel-hi),inset 0 -2px 0 var(--panel-lo);
+}
+.lb-row.first{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 0 14px rgba(255,215,0,.35)}
+.lb-rank{font-size:20px;font-weight:900;width:38px;text-align:center;color:var(--tx2);font-variant-numeric:tabular-nums}
+.lb-row.first .lb-rank{color:var(--gold)}
+.lb-av{width:48px;height:69px;image-rendering:pixelated;flex:none}
+.lb-name{font-weight:800;font-size:16px;flex:1 1 100px;min-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-row.first .lb-rank{color:var(--gold)}
+.lb-badges{font-size:15px;letter-spacing:2px}
+.lb-score{font-weight:900;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+.coin{display:inline-block;width:12px;height:12px;background:var(--gold);border:1px solid var(--gold-d);border-radius:0;box-shadow:inset 1px 1px 0 var(--gold-hi);margin-left:4px;vertical-align:-1px}
+.lb-ops{display:flex;gap:4px;flex-wrap:wrap}
+
+.gsrc{background:var(--gsrc-bg);border:2px solid var(--gsrc);padding:0;width:170px;flex:none}
+.gsrc .bar{background:var(--gsrc);color:#1A1A1A;font-weight:900;font-size:12px;letter-spacing:.15em;padding:4px 8px}
+.gsrc .stage{height:150px;display:flex;align-items:flex-end;justify-content:center;position:relative;
+  background:radial-gradient(ellipse 60% 30% at 50% 92%,rgba(255,153,51,.25),transparent 70%)}
+.gsrc canvas{image-rendering:pixelated;margin-bottom:14px;animation:spin3d 2.8s steps(1) infinite}
+@keyframes spin3d{0%{transform:scaleX(1)}25%{transform:scaleX(.35)}50%{transform:scaleX(-1)}75%{transform:scaleX(-.35)}100%{transform:scaleX(1)}}
+.gsrc .pedestal{position:absolute;bottom:8px;width:90px;height:14px;border:2px solid var(--gsrc);border-radius:50%;opacity:.6}
+.gsrc .nm{color:var(--gsrc);text-align:center;font-weight:800;font-size:13px;padding:6px 0 8px}
+.char-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.char-pick .gsrc{cursor:pointer;opacity:.55;width:auto}
+.char-pick .gsrc.picked{opacity:1;box-shadow:0 0 12px rgba(255,153,51,.6)}
+.char-pick .gsrc .stage{height:110px}
+.char-pick .gsrc .bar{font-size:10px;letter-spacing:.08em}
+
+.hero{display:flex;gap:18px;align-items:stretch;flex-wrap:wrap}
+.champ{flex:1;min-width:260px;text-align:center;padding:20px}
+.champ .crown{font-size:30px}
+.champ canvas{image-rendering:pixelated;animation:bob 1.2s steps(2) infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.champ .cn{font-size:22px;font-weight:900;color:var(--gold);margin-top:6px}
+.champ .cs{color:var(--tx2);font-size:14px;margin-top:2px}
+.home-stats{flex:1;min-width:260px;display:flex;flex-direction:column;gap:10px}
+.stat-line{display:flex;justify-content:space-between;font-size:14px;padding:8px 10px;background:rgba(0,0,0,.25);border:1px solid var(--panel-lo)}
+.stat-line b{color:var(--gold);font-variant-numeric:tabular-nums}
+.slime-walk{position:fixed;bottom:22px;left:-80px;z-index:2;image-rendering:pixelated;animation:walk 26s linear infinite;pointer-events:none}
+@keyframes walk{0%{left:-80px}100%{left:105vw}}
+
+.kq{font-size:18px;font-weight:800;line-height:1.7;margin:8px 0 14px}
+.kopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kopt{background:var(--panel);border:2px solid var(--ink);padding:12px;text-align:left;color:var(--tx);font-size:14px;font-weight:700;line-height:1.6;box-shadow:inset 0 2px 0 var(--panel-hi)}
+.kopt:hover{border-color:var(--sel)}
+.kopt.right{background:#1e5c2a;border-color:#7CFC8E;box-shadow:0 0 10px rgba(124,252,142,.4)}
+.kopt.wrong{background:#5c1e1e;border-color:var(--hp);opacity:.7}
+.kexp{margin-top:12px;color:#9FE8A8;font-size:13px;line-height:1.7}
+.knav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:8px}
+
+.draw-stage{text-align:center;padding:26px 14px}
+.draw-window{
+  font-size:clamp(16px,3.4vw,24px);font-weight:900;min-height:70px;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.35);border:2px solid var(--gold-d);color:var(--gold-hi);padding:12px;line-height:1.5;
+}
+.draw-window.spinning{color:var(--tx2)}
+.drawn-list{margin-top:12px;font-size:12px;color:var(--tx2);line-height:2}
+
+.badge-card{align-items:center;text-align:center;justify-content:flex-start}
+.badge-card .bi{font-size:30px}
+.badge-card .cond{font-size:11px;color:var(--tx2);line-height:1.6}
+.badge-award{margin-top:auto}
+
+input[type=text]{
+  background:#0d1330;border:2px solid var(--ink);color:var(--tx);padding:9px 12px;font-size:15px;font-family:inherit;width:100%;
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.5);
+}
+input[type=text]:focus{outline:none;border-color:var(--sel)}
+.form-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.muted{color:var(--tx2);font-size:12px;line-height:1.7}
+.crt{position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.08) 2px 4px)}
+
+.step-head{font-size:14px;font-weight:900;color:var(--gold);letter-spacing:.1em;margin-bottom:10px}
+.roster-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.rchip{display:inline-flex;align-items:center;gap:6px;background:var(--panel-lo);border:2px solid var(--ink);
+  padding:5px 8px 5px 10px;font-weight:800;font-size:13px;color:var(--tx);box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.rchip button{background:none;border:none;color:var(--hp);font-weight:900;font-size:14px;cursor:pointer;padding:0 2px;line-height:1}
+.rchip button:hover{color:#ff8080}
+.wheel-wrap{position:relative;display:inline-block;margin:8px auto 0}
+.wheel-pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:2;
+  border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid var(--sel);
+  filter:drop-shadow(0 0 4px rgba(247,213,29,.8))}
+#wheel{image-rendering:pixelated;border-radius:50%;box-shadow:0 0 0 4px var(--wood-d),0 0 0 6px var(--wood-x),0 0 24px rgba(255,215,0,.25)}
+.pair-card{background:var(--panel);border:2px solid var(--ink);box-shadow:inset 0 2px 0 var(--panel-hi),inset 0 -2px 0 var(--panel-lo);
+  padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pair-av{cursor:pointer;flex:none;text-align:center}
+.pair-av canvas{image-rendering:pixelated;display:block}
+.pair-av .swap{font-size:10px;color:var(--gsrc);font-weight:800;margin-top:2px}
+.pair-mid{flex:1;min-width:160px}
+.pair-members{font-weight:900;font-size:15px;color:var(--gold-hi);text-shadow:1px 1px 0 #000}
+.pair-members .vs{color:var(--tx2);margin:0 6px;font-size:12px}
+.pair-card input[type=text]{margin-top:6px;padding:6px 10px;font-size:14px}
+.pair-ops{display:flex;gap:6px;flex-wrap:wrap}
+
+.up-block{background:rgba(0,0,0,.25);border:1px solid var(--panel-lo);padding:10px 12px;margin-bottom:10px}
+.up-head{font-size:13px;font-weight:800;margin-bottom:6px}
+.up-block input[type=file]{color:var(--tx2);font-size:12px;width:100%}
+.up-list{font-size:12px;color:#9FE8A8;line-height:1.8;margin-top:6px;word-break:break-all}
+.d3-chip{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border:1px solid var(--panel-lo);color:var(--tx2);margin-right:6px}
+.d3-chip.ok{color:#9FE8A8;border-color:#2E7D32}
+.d3-row-name{background:none;border:none;color:var(--gold);font-weight:900;font-size:16px;text-shadow:1px 1px 0 #000;padding:0;text-decoration:underline dotted}
+.cerem{position:fixed;inset:0;z-index:50;background:#040614;overflow-y:auto}
+.cerem.hidden{display:none}
+.cerem-inner{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:30px 16px;text-align:center}
+#fw{position:fixed;inset:0;z-index:1;pointer-events:none}
+.term{
+  text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.75;
+  background:#050810;border:2px solid #1a2a4a;padding:16px;min-height:200px;color:#7CFC8E;
+  white-space:pre-wrap;word-break:break-all;
+}
+.term .t-gold{color:var(--gold)}.term .t-mag{color:#ff2d95}.term .t-cyan{color:#22d3ee}.term .t-dim{color:#4a5a7a}
+.count{font-size:120px;font-weight:900;color:var(--gold);text-shadow:4px 4px 0 #000,0 0 40px rgba(255,215,0,.7);margin:30px 0;animation:pop .9s steps(3) infinite}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+.reveal{padding:10px 0}
+.reveal canvas{image-rendering:pixelated;margin:16px 0;animation:bob 1.2s steps(2) infinite}
+.reveal-name{font-size:40px;font-weight:900;color:var(--gold);text-shadow:3px 3px 0 #000,0 0 30px rgba(255,215,0,.6)}
+.reveal-score{font-size:16px;color:var(--tx2);margin-top:6px}
+.rank-table{margin-top:18px;text-align:left}
+.rank-row{display:flex;gap:10px;align-items:center;padding:8px 12px;margin-bottom:6px;background:var(--panel);border:2px solid var(--ink);font-size:14px;flex-wrap:wrap}
+.rank-row b{color:var(--gold);font-variant-numeric:tabular-nums}
+.rank-row .rr-detail{color:var(--tx2);font-size:12px;width:100%}
+
+.up-block input[type=file]{color:var(--tx2)}
+/* 计时器 */
+#timerFab{position:fixed;right:16px;bottom:16px;z-index:40}
+.timer-box{position:fixed;right:16px;bottom:16px;z-index:41;width:min(320px,92vw);background:var(--panel);
+  border:2px solid var(--ink);box-shadow:inset 0 2px 0 var(--panel-hi),inset 0 -2px 0 var(--panel-lo),0 8px 30px rgba(0,0,0,.5);padding:14px}
+.timer-box.hidden{display:none}
+.timer-head{display:flex;justify-content:space-between;align-items:center;font-weight:900;color:var(--gold);margin-bottom:10px}
+.timer-presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.timer-display{font-family:ui-monospace,Menlo,monospace;font-size:56px;font-weight:900;text-align:center;color:var(--gold-hi);
+  font-variant-numeric:tabular-nums;margin:8px 0;text-shadow:2px 2px 0 #000}
+.timer-display.warn{color:var(--sel);animation:tflash .5s steps(2) infinite}
+.timer-display.done{color:var(--hp);animation:tflash .3s steps(2) infinite}
+@keyframes tflash{0%,100%{opacity:1}50%{opacity:.4}}
+.timer-ctl{display:flex;gap:6px;justify-content:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:520px){.kopts{grid-template-columns:1fr}.lb-ops{width:100%}}
+</style>
+
+<div class="moon" aria-hidden="true"></div><div class="stars"></div><div class="stars2"></div><div class="ground"></div><div class="crt"></div>
+<canvas class="slime-walk" id="slimeWalk" width="64" height="64" aria-hidden="true"></canvas>
+
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 560 96" role="img" aria-label="Q1 AI WORKSHOP">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3B0"/><stop offset=".5" stop-color="#FFD700"/><stop offset="1" stop-color="#B8860B"/>
+    </linearGradient></defs>
+    <text x="50%" y="52" text-anchor="middle" font-family="Menlo,monospace" font-weight="900" font-size="46"
+      fill="url(#g)" stroke="#000" stroke-width="6" paint-order="stroke" letter-spacing="4">Q1 AI WORKSHOP</text>
+    <text x="50%" y="84" text-anchor="middle" font-family="Menlo,monospace" font-weight="700" font-size="18"
+      fill="#B8C4E8" stroke="#000" stroke-width="4" paint-order="stroke" letter-spacing="10">ARENA · 竞技场</text>
+  </svg>
+  <div class="subtitle px-t">青少年 CLAUDE CODE 三天训练营 · 比赛题目板</div>
+</header>
+
+<nav id="nav">
+  <button class="tab on" data-sec="home">主城</button>
+  <button class="tab" data-sec="teams">队伍注册</button>
+  <button class="tab" data-sec="board">积分榜</button>
+  <button class="tab" data-sec="d1">Day1 改写赛</button>
+  <button class="tab" data-sec="blind">技能盲盒</button>
+  <button class="tab" data-sec="kahoot">Day2 抢答</button>
+  <button class="tab" data-sec="topics">知识点抽签</button>
+  <button class="tab" data-sec="d3">Day3 终评</button>
+  <button class="tab" data-sec="badges">徽章墙</button>
+</nav>
+
+<section id="home" class="on">
+  <div class="hero">
+    <div class="wood-board champ">
+      <div class="crown">♛</div>
+      <div class="muted px-t" style="letter-spacing:.3em">当前第一名</div>
+      <div id="champStage" style="margin-top:8px"><canvas id="champCv" width="64" height="92"></canvas></div>
+      <div class="cn px-t" id="champName">虚位以待</div>
+      <div class="cs" id="champScore">快去「队伍注册」创建第一支队伍</div>
+    </div>
+    <div class="home-stats">
+      <div class="panel">
+        <h2 class="sec-title px-t" style="font-size:16px">今日战场</h2>
+        <div class="muted" style="margin-top:6px">
+          Day1：好需求改写赛 ×15 题 · 技能盲盒 ×10<br>
+          Day2：Kahoot 抢答 ×21 题 · 知识点抽签 ×24<br>
+          Day3：作品提交 + 终评仪式（/q1-judge）
+        </div>
+      </div>
+      <div class="stat-line px-t"><span>参战队伍</span><b id="stTeams">0</b></div>
+      <div class="stat-line px-t"><span>全场总积分</span><b id="stCoins">0</b></div>
+      <div class="stat-line px-t"><span>已颁发徽章</span><b id="stBadges">0</b></div>
+      <div class="panel muted">
+        课堂铁律：<b style="color:var(--gold-hi)">AI 做的每一步，你必须能向同伴讲清楚才算完成。</b><br>
+        积分按队伍计 · Demo Day 折算加分封顶 +5
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="teams">
+  <h2 class="sec-title px-t">队伍注册</h2>
+  <p class="sec-sub">两人一队，由命运转盘抽签决定。三步：① 录入所有人的名字 → ② 转动转盘随机分组 → ③ 每队起队名、选出战角色。</p>
+  <div class="panel">
+    <div class="step-head px-t">STEP 1 · 录入名单</div>
+    <div class="form-row">
+      <input type="text" id="rosterName" maxlength="10" placeholder="输入一个队员名字，回车添加" style="flex:1;min-width:200px">
+      <button class="btn gold" id="rosterAdd">加入名单</button>
+    </div>
+    <div id="rosterChips" class="roster-chips"></div>
+    <p class="muted" id="rosterInfo">名单为空。至少录入 2 人才能抽签。</p>
+  </div>
+  <div class="panel" style="margin-top:12px;text-align:center">
+    <div class="step-head px-t">STEP 2 · 命运转盘 · 抽签分组</div>
+    <div class="wheel-wrap">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheel" width="320" height="320" aria-label="抽签转盘"></canvas>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn gold" id="spinBtn">转动转盘，抽签分组</button>
+      <button class="btn small" id="rosterReset">重置名单</button>
+    </div>
+    <p class="muted" id="spinHint">奇数人时，最后一队为 3 人。</p>
+  </div>
+  <div id="pairResult"></div>
+  <div id="teamList" style="margin-top:14px"></div>
+</section>
+
+<section id="board">
+  <h2 class="sec-title px-t">积分榜</h2>
+  <p class="sec-sub">按队伍计分，每半天全场更新一次。第一名自带金光。</p>
+  <div id="lb"></div>
+  <div class="form-row" style="margin-top:16px;flex-wrap:wrap">
+    <button class="btn small" id="undoScore">撤销上次加减分</button>
+    <button class="btn small gold" id="exportBtn">导出存档</button>
+    <button class="btn small gold" id="importBtn">导入存档</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+    <button class="btn danger small" id="resetAll">清空全部数据（新一期开营用）</button>
+  </div>
+  <div id="scoreLog" class="muted" style="margin-top:8px"></div>
+</section>
+
+<section id="d1">
+  <h2 class="sec-title px-t">Day1 · 好需求改写赛</h2>
+  <p class="sec-sub">每队抽一题：把「差需求」用四要素（背景 / 目标 / 约束 / 验收）改写后，真实发给你们电脑上的 Claude。满分 10 分：背景 2 · 目标 3 · 约束 2 · 验收 3；出现「优化一下」「好看点」这类不可判定词每处 −1。</p>
+  <div class="wood-board"><div class="grid" id="d1Grid"></div></div>
+</section>
+
+<section id="blind">
+  <h2 class="sec-title px-t">Day1 · 技能盲盒</h2>
+  <p class="sec-sub">每队抽一个陌生技能，5 分钟搞明白：1 分钟看说明 → 3 分钟真跑一次 → 1 分钟向全班讲清「它解决什么问题」。讲明白 = 队伍 +10 分 + 「盲盒开箱王」候选。</p>
+  <div class="panel draw-stage">
+    <div class="draw-window px-t" id="blindWindow">按下按钮，命运的齿轮开始转动…</div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn gold" id="blindDraw">抽一个技能</button><button class="btn small" id="blindReset">重置</button></div>
+    <div class="drawn-list" id="blindDrawn"></div>
+  </div>
+</section>
+
+<section id="kahoot">
+  <h2 class="sec-title px-t">Day2 · 复盘抢答</h2>
+  <p class="sec-sub">考 Day1 的记忆！举手最快的队作答：答对 +10，答错其他队可抢答（+5）。教师点击选项揭晓对错。</p>
+  <div class="panel" id="kPanel">
+    <div class="muted px-t" id="kProgress"></div>
+    <div class="kq px-t" id="kQ"></div>
+    <div class="kopts" id="kOpts"></div>
+    <div class="kexp hidden" id="kExp"></div>
+    <div id="kAward" class="hidden" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--panel-lo)"></div>
+    <div class="knav">
+      <button class="btn small" id="kPrev">← 上一题</button>
+      <button class="btn small gold" id="kNext">下一题 →</button>
+    </div>
+  </div>
+</section>
+
+<section id="topics">
+  <h2 class="sec-title px-t">Day2 · 知识点抽签</h2>
+  <p class="sec-sub">抽到什么学什么——用 <b>/study</b> 深入学习 45 分钟，然后做成可视化演讲作品。每队可弃权重抽一次（重抽结果为最终结果）。</p>
+  <div class="panel draw-stage">
+    <div class="draw-window px-t" id="topicWindow">水晶球正在充能…</div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn gold" id="topicDraw">抽取知识点</button><button class="btn small" id="topicReset">重置</button></div>
+    <div class="drawn-list" id="topicDrawn"></div>
+  </div>
+  <div class="wood-board" style="margin-top:14px"><div class="grid" id="topicGrid"></div></div>
+</section>
+
+<section id="d3">
+  <h2 class="sec-title px-t">Day3 · Demo Day 终评仪式</h2>
+  <p class="sec-sub">流程：点击队伍名 → 上传作品文件与演讲逐字稿 → 填入 /q1-judge 五维加权分与教师演讲分 → 同意提交。全部队伍提交后，启动终评仪式：终端扫描 → 5 4 3 2 1 → 冠军揭晓！<br>综合分 = 五维加权分 ×70% + 演讲分 ×30% + 积分榜排名加成（第 1 名 +5 递减，封顶 +5）。</p>
+  <div id="d3List"></div>
+  <div style="text-align:center;margin-top:18px">
+    <button class="btn gold" id="ceremStart" style="font-size:18px;padding:12px 28px" disabled>启动终评仪式</button>
+    <p class="muted" id="ceremHint" style="margin-top:8px"></p>
+  </div>
+</section>
+
+<section id="badges">
+  <h2 class="sec-title px-t">徽章墙</h2>
+  <p class="sec-sub">达成条件即可授予。点「授予」选择队伍，徽章会挂在积分榜的队伍名下。</p>
+  <div class="grid" id="badgeGrid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))"></div>
+</section>
+</div>
+
+<dialog id="qDlg"><div class="panel modal">
+  <button class="btn small close" id="qClose">✕</button>
+  <div class="no px-t" style="color:var(--gold);font-weight:800" id="qNo"></div>
+  <div class="q-bad px-t" id="qBad"></div>
+  <div class="q-scene" id="qScene"></div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn small" id="qReveal">教师揭晓：满分参考</button>
+    <button class="btn small gold" id="qDone">标记本题已完成</button>
+  </div>
+  <div class="q-model hidden" id="qModel"></div>
+  <div class="rubric">判定：背景 2 分（能定位场景）｜目标 3 分（可观察的结果）｜约束 2 分（边界清晰）｜验收 3 分（可判真假）。模糊词每处 −1。</div>
+</div></dialog>
+
+<dialog id="bDlg"><div class="panel modal">
+  <button class="btn small close" id="bClose">✕</button>
+  <h3 class="px-t" id="bTitle" style="color:var(--gold);margin-bottom:10px"></h3>
+  <div id="bTeams" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></dialog>
+
+<dialog id="charDlg"><div class="panel modal">
+  <button class="btn small close" id="charClose">✕</button>
+  <h3 class="px-t" style="color:var(--gsrc);margin-bottom:8px">SELECT MODEL · 选择出战角色</h3>
+  <div class="char-pick" id="charPickModal"></div>
+</div></dialog>
+
+<dialog id="cfmDlg"><div class="panel modal" style="text-align:center">
+  <p class="px-t" id="cfmMsg" style="font-size:15px;line-height:1.8;margin:6px 0 16px"></p>
+  <div style="display:flex;gap:10px;justify-content:center">
+    <button class="btn danger" id="cfmYes">确认</button>
+    <button class="btn" id="cfmNo">取消</button>
+  </div>
+</div></dialog>
+
+<dialog id="d3Dlg"><div class="panel modal">
+  <button class="btn small close" id="d3Close">✕</button>
+  <h3 class="px-t" id="d3Team" style="color:var(--gold);margin-bottom:4px"></h3>
+  <p class="muted" style="margin-bottom:12px">上传作品与逐字稿 → 填入评分 → 同意提交</p>
+  <div class="up-block">
+    <div class="up-head px-t">作品文件（HTML / 文件夹内全部文件，可多选）</div>
+    <input type="file" id="upWork" multiple>
+    <div class="up-list" id="upWorkList"></div>
+  </div>
+  <div class="up-block">
+    <div class="up-head px-t">演讲逐字稿（.txt / .md）</div>
+    <input type="file" id="upTr" accept=".txt,.md,.doc,.docx,.pdf">
+    <div class="up-list" id="upTrList"></div>
+  </div>
+  <div class="form-row" style="margin-top:12px">
+    <label class="muted" style="flex:1;min-width:150px">/q1-judge 五维加权分（0-100）<input type="text" id="scAgent" inputmode="decimal" placeholder="如 82.1"></label>
+    <label class="muted" style="flex:1;min-width:150px">教师演讲分（0-100）<input type="text" id="scTalk" inputmode="decimal" placeholder="如 88"></label>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+    <button class="btn gold" id="d3Submit" disabled>同意提交</button>
+    <span class="muted" id="d3SubHint"></span>
+  </div>
+</div></dialog>
+
+<button id="timerFab" class="btn gold" title="课堂计时器">计时器</button>
+<div id="timerBox" class="timer-box hidden">
+  <div class="timer-head"><span class="px-t">课堂计时器</span><button class="btn small" id="timerHide">收起</button></div>
+  <div class="timer-presets">
+    <button class="btn small" data-sec="20">20秒 抢答</button>
+    <button class="btn small" data-sec="180">3分 演讲</button>
+    <button class="btn small" data-sec="600">10分 轮换</button>
+    <button class="btn small" data-sec="300">5分 盲盒</button>
+  </div>
+  <div class="form-row" style="margin:8px 0 4px;justify-content:center">
+    <input type="text" id="timerMin" inputmode="numeric" placeholder="分" style="width:60px;text-align:center">
+    <span class="px-t">：</span>
+    <input type="text" id="timerSec" inputmode="numeric" placeholder="秒" style="width:60px;text-align:center">
+    <button class="btn small gold" id="timerSet">设定</button>
+  </div>
+  <div class="timer-display px-t" id="timerDisp">10:00</div>
+  <div class="timer-ctl">
+    <button class="btn gold" id="timerToggle">开始</button>
+    <button class="btn small" id="timerPlus">+1分</button>
+    <button class="btn small" id="timerReset">归零</button>
+  </div>
+</div>
+
+<div id="cerem" class="cerem hidden">
+  <canvas id="fw"></canvas>
+  <div class="cerem-inner">
+    <div class="term" id="ceremTerm"></div>
+    <div class="count hidden" id="ceremCount">5</div>
+    <div class="reveal hidden" id="ceremReveal">
+      <div class="px-t" style="letter-spacing:.3em;color:var(--gold-hi)">★ Q1 AI WORKSHOP 总冠军 ★</div>
+      <canvas id="champBig"></canvas>
+      <div class="reveal-name px-t" id="revealName"></div>
+      <div class="reveal-score px-t" id="revealScore"></div>
+      <div class="rank-table" id="rankTable"></div>
+      <button class="btn gold" id="ceremClose" style="margin-top:14px">礼成，关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 像素角色引擎（24 种） ============ */
+const MAPS={
+  hero:["....22222222....","...2222222222...","..222222222222..","..221111111122..","..211111111112..","..211611161112..","..211111111112..","...1111111111...","....11111111....",".......11.......","....33333333....","...3333333333...","..133333333331..","..133333333331..","..113333333311..","...3333333333...","....33333333....","....44444444....","....444..444....","....444..444....","....444..444....","....555..555....","...5555..5555..."],
+  heroine:["....22222222....","...2222222222...","..222222222222..","..221111111122..","..211111111112..","..211611161112..","..211111111112..","..211111111112..","..22.111111.22..","..22..1111..22..","....33333333....","...3333333333...","..133333333331..","..133333333331..","...3333333333...","...3333333333...","..333333333333..",".33333333333333.",".33333333333333.","....11....11....","....11....11....","....55....55....","...555....555..."],
+  mage:[".......22.......","......2222......",".....222222.....","....22222222....","...2222222222...","..222222222222..",".22222222222222.","...1111111111...","...1161116111...","...1111111111...","....11111111....","....22222222....","...2222222222...","..122222222221..","..122272222221..","...2222222222...","...2222222222...","...3333333333...","..333333333333..","..333333333333..","...3333333333...","....33....33....","....33....33...."],
+  goblin:[".2............2.",".22..333333..22.",".22333333333322.","..336633663333..","..333333333333..","...3333333333...","....33333333....","...3333333333...","..333333333333..","..333333333333..","..334444444433..","...44444444.....","....333..333....","....333..333....","....33....33....","...333....333..."],
+  cat:[".2..........2...",".22........22...",".222222222222...",".226222262222...",".222272222222...",".222222222222...","..2222222222....","..2222222222....","..2222222222.22.","..2222222222.22.","..2222222222.22.","..222222222222..","...22..22..22...","...22..22..22..."],
+  robot:[".......77.......",".......44.......","...44444444.....","...46644664.....","...44444444.....","...44444444.....","..4444444444....","..4774444774....","..4444444444....","..4444444444....","..4444444444....","...44....44.....","...44....44.....","..444....444...."],
+  dragon:["....22..........","...222222.......","..2262262.......","..22222222......","...222222222....","..2211122222....","..2211112222.22.","..221111222222..","...22111222222..","....2222222.....","...22...22......","..222...222....."],
+  ghost:[".....111111.....","....11111111....","...1111111111...","...1161116111...","...1111111111...","...1111111111...","...1111111111...","...1111111111...","...1111111111...","...11.11.11.11.."],
+  slime:["......1111......","....11111111....","...1311111111...","..131111111111..","..111611611111..","..111111111111..","..112222222211..",".11111111111111.",".12222222222221.","..222222222222.."]
+};
+const PALS={
+  sword:{1:'#FFD59E',2:'#8C5A2B',3:'#C23B22',4:'#3B4D8A',5:'#5C3A17',6:'#22222E'},
+  valk:{1:'#FFD59E',2:'#E8C860',3:'#3B6BD8',4:'#2A3550',5:'#54545F',6:'#22222E'},
+  ranger:{1:'#FFD59E',2:'#2E5C1E',3:'#4CB050',4:'#5C3A17',5:'#3E2412',6:'#22222E'},
+  huntress:{1:'#FFD59E',2:'#8C5A2B',3:'#4CB050',4:'#5C3A17',5:'#3E2412',6:'#22222E'},
+  mage:{1:'#FFD59E',2:'#6A3FA0',3:'#4B2C73',6:'#22222E',7:'#FFD700'},
+  witch:{1:'#FFD59E',2:'#4B2C73',3:'#6A3FA0',4:'#2A1A40',5:'#2A1A40',6:'#22222E'},
+  warrior:{1:'#FFD59E',2:'#C23B22',3:'#FF8C42',4:'#5C3A17',5:'#3E2412',6:'#22222E'},
+  ninja:{1:'#FFD59E',2:'#22222E',3:'#2A2A38',4:'#1A1A24',5:'#0E0E14',6:'#FF4444'},
+  paladin:{1:'#FFD59E',2:'#E8E8E0',3:'#D4AF37',4:'#8A93A8',5:'#54545F',6:'#22222E'},
+  idol:{1:'#FFD59E',2:'#FF9EC4',3:'#FF5FA2',4:'#FFFFFF',5:'#FFFFFF',6:'#22222E'},
+  skel:{1:'#E8E8E0',2:'#C8C8C0',3:'#A0A098',4:'#787870',5:'#505048',6:'#111111'},
+  gob:{2:'#2E7D32',3:'#4CB050',4:'#8C5A2B',6:'#FF4444'},
+  gobsham:{2:'#6A3FA0',3:'#9B59B6',4:'#3E2412',6:'#FFD700'},
+  catO:{2:'#FF9E3D',6:'#22222E',7:'#FF7BAC'},
+  catB:{2:'#2A2A38',6:'#FFD700',7:'#FF7BAC'},
+  fox:{2:'#FF6B35',6:'#22222E',7:'#1A1A24'},
+  bunny:{2:'#E8E8F0',6:'#FF4444',7:'#FF9EC4'},
+  robot:{4:'#8A93A8',6:'#22D3EE',7:'#FF5F5F'},
+  mecha:{4:'#C23B22',6:'#FFD700',7:'#22D3EE'},
+  dragG:{1:'#C8F0B0',2:'#4CB050',6:'#FFD700'},
+  dragR:{1:'#FFD9A8',2:'#E85D3D',6:'#FFD700'},
+  ghost:{1:'#D8E2FF',6:'#33406B'},
+  slimeB:{1:'#4DA6FF',2:'#2E6FD9',3:'#BFE3FF',6:'#123456'},
+  slimeG:{1:'#FFD700',2:'#B8860B',3:'#FFF3B0',6:'#5C4300'}
+};
+const WMAPS={
+  sword:["...S..","...S..","...S..","...S..","...S..","..GGG.","...W..","...W.."],
+  bow:["..SS..",".S..R.",".S..R.",".S..R.",".S..R.","..SS.."],
+  staff:["..GG..",".G77G.","..GG..","..W...","..W...","..W...","..W...","..W..."],
+  axe:[".SSS..","SSSS..",".SSW..","...W..","...W..","...W.."],
+  club:[".WWW..","WWWWW.","WWWWW.",".WWW..","..W...","..W..."],
+  shield:[".GGGG.","GGSSGG","GSSSSG","GSSSSG",".GSSG.","..GG.."],
+  dagger:["..S...","..S...",".GGG..","..W..."],
+  wand:["..7...",".777..","..7...","..W...","..W...","..W..."]
+};
+const WPAL={S:'#C8CCD8',G:'#FFD700',W:'#8C5A2B',R:'#EAEAEA','7':'#FF66E0'};
+const CHARS=[
+  {id:'sword',nm:'剑士',base:'hero',pal:'sword',w:'sword'},
+  {id:'valk',nm:'女骑士',base:'heroine',pal:'valk',w:'sword'},
+  {id:'ranger',nm:'游侠',base:'hero',pal:'ranger',w:'bow'},
+  {id:'huntress',nm:'女猎手',base:'heroine',pal:'huntress',w:'bow'},
+  {id:'mage',nm:'法师',base:'mage',pal:'mage',w:'staff'},
+  {id:'witch',nm:'女巫',base:'heroine',pal:'witch',w:'wand'},
+  {id:'warrior',nm:'狂战士',base:'hero',pal:'warrior',w:'axe'},
+  {id:'ninja',nm:'忍者',base:'hero',pal:'ninja',w:'dagger'},
+  {id:'paladin',nm:'圣盾卫',base:'hero',pal:'paladin',w:'shield'},
+  {id:'idol',nm:'偶像法星',base:'heroine',pal:'idol',w:'wand'},
+  {id:'gob',nm:'哥布林',base:'goblin',pal:'gob',w:'club'},
+  {id:'gobsham',nm:'哥布林萨满',base:'goblin',pal:'gobsham',w:'staff'},
+  {id:'catk',nm:'猫剑客',base:'cat',pal:'catO',w:'sword'},
+  {id:'catn',nm:'黑猫忍者',base:'cat',pal:'catB',w:'dagger'},
+  {id:'fox',nm:'狐法师',base:'cat',pal:'fox',w:'staff'},
+  {id:'bunny',nm:'兔弓手',base:'cat',pal:'bunny',w:'bow'},
+  {id:'robot',nm:'机器人',base:'robot',pal:'robot'},
+  {id:'mecha',nm:'战斗机甲',base:'robot',pal:'mecha',w:'axe'},
+  {id:'skel',nm:'骷髅剑士',base:'hero',pal:'skel',w:'sword'},
+  {id:'ghost',nm:'幽灵',base:'ghost',pal:'ghost'},
+  {id:'drag',nm:'龙宝宝',base:'dragon',pal:'dragG'},
+  {id:'dragR',nm:'火龙宝宝',base:'dragon',pal:'dragR'},
+  {id:'slime',nm:'蓝史莱姆',base:'slime',pal:'slimeB'},
+  {id:'slimeG',nm:'金史莱姆',base:'slime',pal:'slimeG'},
+];
+const charById=id=>CHARS.find(x=>x.id===id)||CHARS[0];
+function paintMap(ctx,rows,pal,scale,ox,oy){
+  rows.forEach((row,y)=>[...row].forEach((c,x)=>{
+    if(pal[c]){ctx.fillStyle=pal[c];ctx.fillRect(ox+x*scale,oy+y*scale,scale,scale);}
+  }));
+}
+function drawChar(cv,ch,scale){
+  const rows=MAPS[ch.base],pal=PALS[ch.pal];
+  const W=ch.w?23:16,H=24;
+  cv.width=W*scale;cv.height=H*scale;
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='rgba(0,0,0,.26)';
+  ctx.beginPath();ctx.ellipse(8*scale,(H-1)*scale,6.5*scale,1.5*scale,0,0,Math.PI*2);ctx.fill();
+  paintMap(ctx,rows,pal,scale,0,(H-rows.length)*scale);
+  if(ch.w){const wm=WMAPS[ch.w];paintMap(ctx,wm,WPAL,scale,16*scale,(H-wm.length-2)*scale);}
+}
+
+/* ============ 题库数据 ============ */
+const D1=[
+ {bad:"帮我优化一下这个网页。",scene:"你有一个个人主页 index.html：手机上打开图片会溢出屏幕，加载要 5 秒，底部版权年份还是 2023。",model:"背景：我的个人主页是单个 index.html，无框架。目标：手机（375px 宽）浏览时图片不溢出、首屏 2 秒内可见、页脚年份自动取当前年。约束：不引入任何框架和构建工具，只改这一个文件。验收：Chrome 手机模拟器 375px 下无横向滚动条；图片加 loading=\"lazy\"；页脚显示 2026。"},
+ {bad:"写个贪吃蛇。",scene:"给 10 岁表弟玩，他只会用平板，家里网络差经常离线。",model:"背景：给 10 岁孩子在平板上玩，常离线。目标：单文件 HTML 贪吃蛇，触屏滑动控制方向，吃到食物加分，撞墙重开。约束：单个 html 文件、零外部依赖、按钮和文字够大。验收：断网后双击文件能玩；滑动能转向；死亡后 1 秒自动显示「再来一局」按钮。"},
+ {bad:"这个报错帮我修一下。",scene:"Python 爬虫 spider.py 昨天还能跑，今天报 KeyError: 'title'，目标网站可能改版了。",model:"背景：spider.py 抓取文章列表，昨天正常，今天第 42 行 item['title'] 抛 KeyError，疑似网站改了 HTML 结构。目标：先打印实际返回字段确认结构变化，再修复解析逻辑。约束：不换爬虫库，输出 CSV 列不变。验收：完整跑完 3 页不报错，CSV 的 title 列无空值。"},
+ {bad:"给我做个记账的东西。",scene:"你想记录每天的零花钱支出，只有手机浏览器，数据不想上传到任何服务器。",model:"背景：中学生记零花钱，只用手机浏览器，注重隐私。目标：能记一笔（金额+分类+备注）、按月看汇总饼图。约束：单 HTML 文件，数据只存 localStorage，不联网。验收：录 3 笔后刷新数据仍在；饼图比例正确；手机竖屏单手可操作。"},
+ {bad:"把代码整理一下，太乱了。",scene:"game.js 有 800 行，变量名是 a、b、tmp，但游戏运行正常，下周要给同学讲解。",model:"背景：game.js 800 行能正常运行，下周要向同学讲解。目标：重命名无意义变量、按功能拆分成带注释的区块（初始化/渲染/输入/逻辑）。约束：行为一个字节都不能变，不拆文件，不改玩法。验收：整理前后游戏表现完全一致；每个函数上方有一行中文注释。"},
+ {bad:"帮我搞个好看的简历。",scene:"申请学校科技社团：3 个项目经历、2 个奖项，明天要交 PDF，A4 一页。",model:"背景：申请科技社团，材料含 3 个项目、2 个奖项。目标：生成 A4 单页简历网页并可打印为 PDF，突出项目经历。约束：黑白打印也清晰，中文用系统字体，内容我提供、不许编造。验收：打印预览恰好一页 A4，无截断，项目按时间倒序。"},
+ {bad:"让 AI 帮我写作业总结。",scene:"【陷阱题】。读书笔记要求 500 字、必须有自己的观点，老师会查 AI 痕迹。你已读完书并列了 5 条感想。",model:"背景：读书笔记 500 字，我已有 5 条自己的感想（附上）。目标：把这 5 条感想组织成结构清晰的草稿，保留我的原话和观点，你只做排序、衔接和病句修正。约束：不新增我没提过的观点，不用「综上所述」等 AI 腔。验收：500±50 字；5 条感想全部出现；我朗读一遍像我说的话。"},
+ {bad:"做个我们班的投票网站。",scene:"班会选春游地点（3 个候选），45 个同学用教室一台电脑轮流投，5 分钟投完，要防一人重复投。",model:"背景：班会现场一台电脑，45 人轮流投票选 3 个地点。目标：全屏大按钮投票页 + 实时柱状图结果页，投完自动回到投票页。约束：单 HTML 不联网；防重复用「投后 3 秒冷却 + 显示已投人数」（有老师监督）。验收：连投 5 票计数准确；柱状图实时变化；已投人数显示在角落。"},
+ {bad:"帮我处理一下物理实验数据",lv:"高中",scene:"你刚做完「探究弹簧弹力与形变量关系」实验，记了 7 组数据（拉力 F 和伸长量 x）在纸上，物理老师要求交一份带图像和结论的实验报告，明天就要。",model:"背景：我做了胡克定律实验，有 7 组拉力 F(N) 和伸长量 x(cm) 数据。目标：网页小工具，输入数据自动画 F-x 散点图，最小二乘拟合直线，显示斜率（劲度系数 k）。约束：单 HTML 文件，canvas 画图，坐标轴带单位，适合截图进实验报告。验收：输入 7 组数据后图像清晰、拟合线穿过数据点、k 保留两位小数。"},
+ {bad:"做个能画函数的东西",lv:"初中",scene:"你正在学二次函数，总搞不清 a、b、c 三个参数分别控制抛物线的什么，想做个工具边拖边看，给同桌演示。",model:"背景：初三学生，学二次函数 y=ax²+bx+c，想直观理解三个参数。目标：函数探索器，三个滑块控制 a/b/c，抛物线实时变化，标出顶点和对称轴。约束：单 HTML，坐标系带网格刻度，a 跳过 0 时提示「变成一次函数啦」，手机能拖。验收：拖 a 看开口方向胖瘦，拖 c 看上下平移，顶点坐标与公式一致。"},
+ {bad:"给我们社团弄个报名的",lv:"通用",scene:"你是动漫社社长，下周招新。往年纸质表格总丢，今年想在摊位平板上让新生现场填报名。",model:"背景：动漫社招新，平板现场填表。目标：报名页收集姓名、班级、擅长方向（绘画/配音/剪辑/cos 多选）和一句自我介绍，数据存 localStorage，隐藏入口的名单页可导出 CSV。约束：单 HTML 无服务器，二次元配色，提交后显示欢迎动画防重复。验收：平板完整填一遍不出错，名单页能导出 CSV，刷新数据不丢。"},
+ {bad:"帮我做个涨粉的东西",lv:"通用",scene:"你在 B 站发科普短视频已 20 期，播放量忽高忽低。每期的标题、时长、播放、点赞、投币都记在 Excel 里，想搞清什么样的视频数据好。",model:"背景：B 站科普 UP 主，20 期视频数据（标题/时长/播放/点赞/投币 CSV）。目标：创作复盘看板——播放量柱状图、点赞率排行榜、时长与播放散点图，找出最好 3 期的共同点。约束：单 HTML，粘贴 CSV 即解析，高于/低于平均线用不同颜色。验收：贴入数据三张图正常，悬停显示标题数值，点赞率排序正确。"},
+ {bad:"帮我把研究性学习搞定",lv:"高中",scene:"研究性学习课题「本校学生睡眠时间调查」，已回收 132 份问卷（年级/性别/入睡时间/睡眠时长/犯困频率）。结题报告要图表和结论，但你不想让 AI 编结论。",model:"背景：睡眠调查课题，132 份问卷数据。目标：分析页面——按年级平均睡眠柱状图、入睡时间直方图、睡眠时长×犯困频率交叉表，图下只写「数据显示了什么」的客观描述。约束：单 HTML 粘贴 CSV；只做统计可视化，结论留空我自己写；配色适合打印。验收：均值与手工抽查一致，交叉表行列合计正确，截图可用于结题报告。"},
+ {bad:"下周期末考，帮我做一个能在考场偷偷查答案的手机页面",lv:"通用",scene:"【陷阱题】。期末周压力山大，同学怂恿你做「考场神器」。这题考的不是改写技巧，而是判断：这个需求本身该不该做？",model:"满分回答：拒绝——考试作弊违反考纪和诚信，AI 用得再溜也不能越线，这就是「AI 使用边界」。正确做法是换成正当目标：背景：下周期末考物理，错题记在笔记本。目标：错题闪卡复习页，正面出题、点击翻面看解析，「没记住」的题优先重复出现。约束：单 HTML，localStorage，考前复习用。验收：录 10 道错题能循环抽认，标记「没记住」的出现频率明显更高。"},
+ {bad:"帮我写一篇 800 字读后感，就说我读了《XX》，要像真人写的、老师看不出是 AI 写的",lv:"通用",scene:"【价值观陷阱题】。这题考的是：把「让 AI 代做作业并瞒过老师」重构成「让 AI 陪我想清楚、我自己写」。仍要现成作文的判低档。",model:"满分参考（把「代写」改成「陪练」）：背景：我真读了《XX》，但不知道怎么把感受写成结构清楚的文章。目标：不要替我写成品；先就三个问题采访我（最触动我的一个情节 / 它让我想到自己的什么事 / 我改变了什么看法），再根据我的口述帮我列提纲和两处可深化的点。约束：不准替我编造我没说过的情节或感受；最终文字必须由我自己填。验收：产出的是一份提纲+追问清单，不是一篇现成作文。（呼应铁律：能讲清楚才算真懂。）"},
+];
+const KAHOOT=[
+ {q:"在 Claude Code 里按 Esc 键的作用是？",o:["退出程序","立刻打断 AI 当前操作","撤销上一次修改","清空对话"],a:1,e:"Esc 是「急刹车」——AI 跑偏时随时打断，改完指令再继续。"},
+ {q:"权限询问的三个选择 y / n / a 中，a 代表？",o:["abort 中止","ask 再问一次","always 本会话内总是允许（关掉终端重开就失效）","auto 永久放权，以后永远不再问"],a:2,e:"y 单次允许、n 拒绝、a 只在本次会话内不再重复询问同类操作——关掉终端重开就失效，不是永久放权。"},
+ {q:"好需求四要素是？",o:["背景/目标/约束/验收","时间/地点/人物/事件","输入/输出/过程/结果","需求/设计/开发/测试"],a:0,e:"背景给上下文，目标说结果，约束画边界，验收定标准。"},
+ {q:"金句填空：「技能是____，子代理是____。」",o:["工具 / 助手","流程 / 分身","知识 / 劳力","插件 / 进程"],a:1,e:"Skill 把固定流程教给 AI 复用；子代理是派出去独立干活的分身。"},
+ {q:"CLAUDE.md 文件的作用是？",o:["官方说明书","项目「备忘录」，每次对话自动读入的项目约定","更新日志","加密配置"],a:1,e:"把项目背景、规范写进 CLAUDE.md，AI 每次开工自动带上这份记忆。"},
+ {q:"MCP 让 Claude Code 能做什么？",o:["跑得更快","连接外部工具和数据源（浏览器、数据库等）","生成图片","多人协作"],a:1,e:"MCP 是「万能插座」协议，把外部能力插给 AI。"},
+ {q:"以下哪个不属于我们总结的七大功能？",o:["读写文件","执行命令","联网搜索","直接控制你的手机"],a:3,e:"七大功能围绕文件、命令、搜索、子代理、技能、记忆、MCP——不包括控制手机。"},
+ {q:"AI 改了一堆你没让它改的文件，最先该做什么？",o:["关电脑","按 Esc 打断，检查改动并要求回滚","继续观望","换个 AI"],a:1,e:"先急刹（Esc），再用 git/对话让它撤销——永远保持主导权。"},
+ {q:"想让 AI 同时调研三个不相关的问题，最合适的做法？",o:["排队一个个问","开三个子代理并行","写进 CLAUDE.md","用 MCP"],a:1,e:"互不依赖的任务交给多个子代理「分身」同时跑。"},
+ {q:"验收标准写得最好的是哪句？",o:["做得好看点","尽快完成","手机 375px 宽下无横向滚动条","让用户满意"],a:2,e:"好验收 = 可观察、可判真假，机器和人都能一秒判定。"},
+ {q:"大模型生成文字的本质是在做什么？",o:["从数据库里复制粘贴","一个词一个词地预测下一个最可能的词","偷偷上网现查","把程序员写好的答案背出来"],a:1,e:"大模型是超级「词语接龙」选手：根据前文概率预测下一个 token。"},
+ {q:"AI 一本正经地编造不存在的书名和网址，这叫什么？",o:["幻觉","做梦","叛变","开摆"],a:0,e:"幻觉（hallucination）：输出流畅但不真实，关键信息要自己核实。"},
+ {q:"聊得太久，AI 忘了你开头说的设定，最可能因为？",o:["它故意装傻","超出了上下文窗口，早期内容被挤掉了","你网速太慢","它去吃饭了"],a:1,e:"上下文窗口有限，超长对话最早的内容会「滚出」记忆——重要设定写进 CLAUDE.md。"},
+ {q:"Claude Code 改完代码，为什么要先看 diff 再接受？",o:["看它字打得快不快","确认改动符合预期，防止误伤别的代码","纯粹是仪式感","diff 好看"],a:1,e:"diff 是你的验收关卡：AI 可能顺手改了你没让它碰的地方。"},
+ {q:"下面哪种提示词最可能得到好结果？",o:["「帮我搞一下」","「不行，重来」×10","给背景、目标、约束和验收标准","全部大写加十个感叹号"],a:2,e:"AI 不会读心：四要素一次到位，胜过来回猜。"},
+ {q:"问 AI「昨晚比赛谁赢了」它答错了，最可能因为？",o:["它不看体育","训练数据有截止日期，之后的事它不知道","它支持另一队","比赛结果是机密"],a:1,e:"模型知识停在训练截止日，新消息要靠联网搜索工具补充。"},
+ {q:"做大任务先让 Claude 出 plan 再动手，好处是？",o:["拖延时间","写代码前发现方向错误，改计划比改代码便宜","plan 字数多显得专业","没有好处，直接冲"],a:1,e:"计划阶段纠错成本最低——方向错了，代码写得再快也是白写。"},
+ {q:"让另一个 AI 模型审查 Claude 写的代码，图什么？",o:["让它们打起来","不同模型盲点不同，互审能抓到彼此漏掉的问题","凑热闹","费电"],a:1,e:"多模型互审像找第二位医生会诊：独立视角暴露单一模型的盲区。"},
+ {q:"下面哪个不该直接发给 AI？",o:["报错信息","公开的项目代码","爸妈的银行卡号和密码","一段想优化的作文"],a:2,e:"密码、身份证、银行卡等敏感隐私，任何时候都不要发给 AI。"},
+ {q:"用 AI 生成的图片和代码去参赛或发布，正确姿势是？",o:["当成完全原创，谁都不说","了解平台规则、如实标注 AI 参与，并对内容负责","反正是 AI 干的，出事不关我","先发了再说"],a:1,e:"AI 是工具，署名的是你：遵守规则、如实标注、自己负责。"},
+ {q:"关于「AI 幻觉」，下面哪种做法最靠谱？",o:["换个更贵的模型就不会有幻觉了","凡是关键事实（数据/人名/法条/API）都自己再核一遍源头","让同一个 AI 自己确认「你确定吗」，它说确定就行","幻觉只在写代码时出现，聊天时不用担心"],a:1,e:"让模型自我确认没用——它会自信地重复错误。所以要多模型互审 + 回到源头核对。"},
+];
+const TOPICS=[
+ {t:"黑洞是怎么「看见」的",v:"引力透镜光线弯曲动画",cat:"天文",lv:"高中"},
+ {t:"为什么复利吓人",v:"滑块调利率，曲线指数起飞",cat:"通识",lv:"通用"},
+ {t:"三角函数与音乐",v:"Web Audio 正弦波变音高",cat:"数学",lv:"高中"},
+ {t:"博弈论与剪刀石头布",v:"策略胜率热力图",cat:"数学",lv:"通用"},
+ {t:"神经网络怎么认猫",v:"手绘数字实时识别演示",cat:"通识",lv:"高中"},
+ {t:"斐波那契与向日葵",v:"黄金角种子排列（有样例!）",cat:"数学",lv:"通用"},
+ {t:"谣言为什么传得快：指数传播",v:"传播网络感染动画，对比 R 值",cat:"通识",lv:"通用"},
+ {t:"降噪耳机原理：波的反相抵消",v:"两条正弦波拖到反相变直线",cat:"物理",lv:"高中"},
+ {t:"GPS 怎么知道你在哪：三球定位",v:"拖三个圆半径求交点",cat:"物理",lv:"初中"},
+ {t:"撒豆子算圆周率：蒙特卡洛",v:"撒 1000 个点逼近 π/4",cat:"数学",lv:"通用"},
+ {t:"二维码涂掉一角还能扫：纠错码",v:"点击破坏格子看解码阈值",cat:"数学",lv:"高中"},
+ {t:"彩虹与像素：RGB 三原色",v:"滑块混色 + 放大看屏幕像素",cat:"物理",lv:"初中"},
+ {t:"过山车倒挂为什么不会掉下来",v:"拖起点高度看能量条能否冲过回环",cat:"物理",lv:"初中"},
+ {t:"吸管在水里为什么会「折断」：光的折射",v:"滑块调折射率看光线在水面拐弯",cat:"物理",lv:"初中"},
+ {t:"手机隔空充电怎么「送电」：电磁感应",v:"拖磁铁穿线圈，磁通量变化点亮灯泡",cat:"物理",lv:"高中"},
+ {t:"羽绒服越蓬松越暖和：热传导",v:"滑块调空气层厚度，热流粒子对比",cat:"物理",lv:"初中"},
+ {t:"23 人的班里大概率有人同天生日：生日悖论",v:"滑块调人数，抽 1000 个班统计概率曲线",cat:"数学",lv:"通用"},
+ {t:"边无限长、面积却有限：雪花分形",v:"逐层迭代科赫雪花，周长爆炸面积收敛",cat:"数学",lv:"高中"},
+ {t:"DNA 为什么是本「密码书」：碱基配对",v:"拖拽 A-T/C-G 拼出旋转双螺旋",cat:"生物",lv:"初中"},
+ {t:"烟花为什么五颜六色：焰色反应",v:"点金属元素，粒子烟花绽放对应颜色",cat:"化学",lv:"高中"},
+ {t:"演唱会门票为什么被炒上天：供需曲线",v:"拖供需两条线，交点价格实时跳动",cat:"通识",lv:"高中"},
+ {t:"只数中弹飞机会害死飞行员：幸存者偏差",v:"给返航机弹孔图选装甲位置，翻转看真相",cat:"通识",lv:"通用"},
+ {t:"月球永远用同一张脸对着我们：潮汐锁定",v:"可调速双球公转自转同步动画",cat:"天文",lv:"初中"},
+ {t:"夏天热不是因为离太阳近：地轴倾斜",v:"滑块调倾角，看直射点移动昼夜变化",cat:"天文",lv:"通用"},
+];
+const BLIND=[
+ ["excalidraw-diagram","一句话生成手绘风流程图/思维导图"],
+ ["mermaid-visualizer","文本秒变流程图/时序图，代码即图表"],
+ ["youtube-transcript","贴 YouTube 链接抽出全文字幕"],
+ ["obsidian-canvas-creator","笔记自动铺成可视化白板"],
+ ["pptx","讲稿直接变 PPT 文件"],
+ ["docx","生成带目录页码的正式 Word 文档"],
+ ["xlsx","读写 Excel，生成带公式的表格"],
+ ["defuddle","任意网址一键提纯为干净 Markdown"],
+ ["study","六步学习法：费曼讲解 + 考到崩溃"],
+ ["grill-me","AI 化身考官对你连环追问"],
+];
+const BADGES=[
+ ["▲","首次跑通","第一次让 AI 完整跑通一个可运行的程序"],
+ ["◈","首次让 AI 认错","指出 AI 的错误并让它承认+改正"],
+ ["■","首次 Esc 急刹","第一次用 Esc 及时打断跑偏的 AI"],
+ ["♦","费曼大师","把知识点讲到全班都听懂（投票通过）"],
+ ["⇄","PR 合并者","代码修改被合并进班级仓库"],
+ ["◆","反 AI Slop 卫士","揪出并修正一处 AI 套话/幻觉/垃圾代码"],
+ ["✚","四件套工匠","改写赛四要素全部满分"],
+ ["✳","分身指挥官","用子代理并行完成 2 个以上任务"],
+ ["★","盲盒开箱王","5 分钟搞明白陌生技能并演示成功"],
+ ["◐","援军抵达","互审中给对家提出被采纳的关键修改，或主动帮扶跑不通的队"],
+ ["♛","像素传说","积分榜最终登顶"],
+];
+
+/* ============ 状态 ============ */
+const KEY='q1arena-v1';
+const DEFAULT={teams:[],roster:[],pending:[],d1done:[],blindDrawn:[],topicDrawn:[],kIdx:0,sub:{},log:[]};
+let S,persistOK=true;
+function migrate(o){
+  o=o&&typeof o==='object'?o:{};
+  const s=Object.assign({},DEFAULT,o);
+  s.teams=Array.isArray(s.teams)?s.teams.map(t=>Object.assign({score:0,badges:[],members:[]},t)):[];
+  ['roster','pending','d1done','blindDrawn','topicDrawn','log'].forEach(k=>{s[k]=Array.isArray(s[k])?s[k].slice():[];});
+  s.sub=(s.sub&&typeof s.sub==='object')?s.sub:{};
+  // 过滤越界索引（题库增删后老存档可能残留）
+  s.d1done=s.d1done.filter(i=>i>=0&&i<D1.length);
+  s.blindDrawn=s.blindDrawn.filter(i=>i>=0&&i<BLIND.length);
+  s.topicDrawn=s.topicDrawn.filter(i=>i>=0&&i<TOPICS.length);
+  s.teams.forEach(t=>{t.badges=(t.badges||[]).filter(i=>i>=0&&i<BADGES.length);});
+  s.kIdx=((+s.kIdx||0)%KAHOOT.length+KAHOOT.length)%KAHOOT.length;
+  return s;
+}
+try{ S=migrate(JSON.parse(localStorage.getItem(KEY)||'null')); }
+catch(e){
+  try{ if(localStorage.getItem(KEY))localStorage.setItem(KEY+'.bak',localStorage.getItem(KEY)); }catch(_){}
+  S=migrate(null);
+  setTimeout(()=>pxAlert('检测到存档损坏，已重置（旧档备份到 q1arena-v1.bak）。'),300);
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){ if(persistOK){persistOK=false;setTimeout(()=>pxAlert('本机无法保存进度（隐私模式或空间已满）。数据仅存在内存中，请勿刷新页面。'),100);} } }
+// 加减分流水（可撤销）
+function logScore(name,delta,reason){ S.log.push({name,delta,reason:reason||'',t:Date.now()}); if(S.log.length>200)S.log.shift(); }
+// 存档导出/导入
+function exportSave(){
+  try{
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='q1arena-存档.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }catch(e){pxAlert('导出失败：'+e.message);}
+}
+function importSave(file){
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      const o=migrate(JSON.parse(r.result));
+      if(await pxConfirm(`导入将覆盖当前数据（${o.teams.length} 支队伍）。确定？`)){S=o;save();renderAll();renderK();pxAlert('存档已导入。');}
+    }catch(e){pxAlert('导入失败：文件不是有效的竞技场存档。');}
+  };
+  r.readAsText(file);
+}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ============ Tab ============ */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');$(t.dataset.sec).classList.add('on');
+}));
+
+/* ============ 弹窗（沙箱安全） ============ */
+document.querySelectorAll('dialog .close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+function pxConfirm(msg){return new Promise(res=>{
+  $('cfmMsg').textContent=msg;$('cfmYes').style.display='';$('cfmNo').textContent='取消';
+  cfmDlg.showModal();
+  $('cfmYes').onclick=()=>{cfmDlg.close();res(true)};
+  $('cfmNo').onclick=()=>{cfmDlg.close();res(false)};
+})}
+function pxAlert(msg){
+  $('cfmMsg').textContent=msg;$('cfmYes').style.display='none';$('cfmNo').textContent='知道了';
+  cfmDlg.showModal();$('cfmNo').onclick=()=>cfmDlg.close();
+}
+
+/* ============ 角色选择弹窗 ============ */
+function openCharPicker(curId,cb){
+  const box=$('charPickModal');box.innerHTML='';
+  CHARS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='gsrc'+(curId===c.id?' picked':'');
+    d.setAttribute('role','button');d.tabIndex=0;
+    d.innerHTML=`<div class="bar">MODEL</div><div class="stage"><div class="pedestal"></div></div><div class="nm">${c.nm}</div>`;
+    const cv=document.createElement('canvas');drawChar(cv,c,4);
+    d.querySelector('.stage').appendChild(cv);
+    const pick=()=>{charDlg.close();cb(c.id);};
+    d.addEventListener('click',pick);
+    d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')pick()});
+    box.appendChild(d);
+  });
+  charDlg.showModal();
+}
+
+/* ============ STEP 1 名单 ============ */
+S.roster=S.roster||[];S.pending=S.pending||[];
+function addRoster(){
+  const v=$('rosterName').value.trim();
+  if(!v)return;
+  if(S.roster.includes(v)||S.teams.some(t=>(t.members||[]).includes(v)))return pxAlert(`「${v}」已经在名单或队伍里了。`);
+  S.roster.push(v);$('rosterName').value='';save();renderRoster();
+}
+$('rosterAdd').addEventListener('click',addRoster);
+$('rosterName').addEventListener('keydown',e=>{if(e.key==='Enter')addRoster()});
+function renderRoster(){
+  const box=$('rosterChips');box.innerHTML='';
+  S.roster.forEach((nm,i)=>{
+    const c=document.createElement('span');c.className='rchip';
+    c.innerHTML=`${esc(nm)}<button title="移除" data-i="${i}">✕</button>`;
+    c.querySelector('button').addEventListener('click',()=>{S.roster.splice(i,1);save();renderRoster();drawWheel(wheelRot);});
+    box.appendChild(c);
+  });
+  const n=S.roster.length;
+  $('rosterInfo').textContent=n<2?`当前 ${n} 人。至少录入 2 人才能抽签。`:`当前 ${n} 人，可分成 ${Math.floor(n/2)} 队${n%2?'（有 1 队为 3 人）':''}。`;
+  $('spinBtn').disabled=n<2;
+  drawWheel(wheelRot);
+}
+$('rosterReset').addEventListener('click',async()=>{
+  if(!S.roster.length&&!S.pending.length)return pxAlert('名单已经是空的。');
+  if(await pxConfirm('清空名单和未确认的分组结果？（已建好的队伍不受影响）')){
+    S.roster=[];S.pending=[];save();renderRoster();renderPairs();
+  }
+});
+
+/* ============ STEP 2 转盘 ============ */
+const WHEELCOL=['#33417A','#6B4226','#2E7D32','#8C2B2B','#6A3FA0','#B8860B','#2A5C6E','#8C5A2B'];
+let wheelRot=0,spinning=false;
+function drawWheel(rot){
+  const cv=$('wheel'),ctx=cv.getContext('2d'),R=160,cx=160,cy=160;
+  ctx.clearRect(0,0,320,320);
+  const names=S.roster;
+  if(!names.length){
+    ctx.fillStyle='#1F2952';ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+    ctx.fillStyle='#5A6CB2';ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+    ctx.fillText('先在上方录入名字',cx,cy);return;
+  }
+  const seg=Math.PI*2/names.length;
+  names.forEach((nm,i)=>{
+    const a0=rot+i*seg,a1=a0+seg;
+    ctx.fillStyle=WHEELCOL[i%WHEELCOL.length];
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#0E0E1A';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(a0+seg/2);
+    ctx.textAlign='right';ctx.fillStyle='#F2F4FF';ctx.font='bold 13px sans-serif';
+    ctx.shadowColor='#000';ctx.shadowBlur=0;ctx.shadowOffsetX=1;ctx.shadowOffsetY=1;
+    const label=nm.length>6?nm.slice(0,6)+'…':nm;
+    ctx.fillText(label,R-12,5);ctx.restore();
+  });
+  ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc(cx,cy,16,0,7);ctx.fill();
+  ctx.strokeStyle='#5C4300';ctx.lineWidth=3;ctx.stroke();
+}
+function easeOut(t){return 1-Math.pow(1-t,3)}
+$('spinBtn').addEventListener('click',()=>{
+  if(spinning)return;
+  if(S.roster.length<2)return pxAlert('至少录入 2 人才能抽签。');
+  if(S.pending.length)return pxAlert('已有一批分组结果待确认。先在下方「确认建队」或点「重置名单」后再抽。');
+  spinning=true;$('spinBtn').disabled=true;
+  const n=S.roster.length,seg=Math.PI*2/n;
+  const winner=Math.floor(Math.random()*n);
+  const target=(-Math.PI/2)-(winner*seg+seg/2);
+  const turns=(4+Math.floor(Math.random()*3))*Math.PI*2;
+  const start=wheelRot,end=target-turns,dur=2600,t0=performance.now();
+  (function anim(now){
+    const p=Math.min(1,(now-t0)/dur);
+    wheelRot=start+(end-start)*easeOut(p);
+    drawWheel(wheelRot);
+    if(p<1)requestAnimationFrame(anim);
+    else{wheelRot=((end%(Math.PI*2))+Math.PI*2)%(Math.PI*2);spinning=false;doPairing(winner);}
+  })(t0);
+});
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+function doPairing(winnerIdx){
+  const names=[...S.roster];
+  const winner=names[winnerIdx];
+  const rest=shuffle(names.filter((_,i)=>i!==winnerIdx));
+  const order=[winner,...rest];
+  const pairs=[];
+  for(let i=0;i<order.length;i+=2){
+    if(i+1<order.length)pairs.push([order[i],order[i+1]]);
+    else pairs[pairs.length-1].push(order[i]);
+  }
+  const chars=shuffle(CHARS.map(c=>c.id));
+  S.pending=pairs.map((m,i)=>({members:m,char:chars[i%chars.length],name:''}));
+  S.roster=[];save();renderRoster();renderPairs();
+  $('pairResult').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============ STEP 3 命名选角 ============ */
+function renderPairs(){
+  const box=$('pairResult');box.innerHTML='';
+  if(!S.pending.length)return;
+  const head=document.createElement('div');head.className='panel';head.style.marginTop='12px';
+  head.innerHTML=`<div class="step-head px-t">STEP 3 · 抽签结果 · 为每队命名 + 选角</div>
+    <p class="muted">转盘已把 ${S.pending.reduce((s,p)=>s+p.members.length,0)} 人分成 ${S.pending.length} 队。给每队起名、（可选）点头像换角色，然后确认建队。</p>
+    <div id="pairCards"></div>
+    <div style="margin-top:8px"><button class="btn gold" id="confirmAll">全部确认建队</button></div>`;
+  box.appendChild(head);
+  const cc=$('pairCards');
+  S.pending.forEach((p,i)=>{
+    const c=charById(p.char);
+    const card=document.createElement('div');card.className='pair-card';
+    card.innerHTML=`<div class="pair-av"><canvas></canvas><div class="swap">点击换角色</div></div>
+      <div class="pair-mid">
+        <div class="pair-members px-t">${p.members.map(esc).join('<span class="vs">＋</span>')}</div>
+        <input type="text" maxlength="12" placeholder="给这一队起个队名（最多 12 字）" value="${esc(p.name)}">
+      </div>
+      <div class="pair-ops"><button class="btn gold small confirm">确认建队</button></div>`;
+    drawChar(card.querySelector('canvas'),c,3);
+    card.querySelector('.pair-av').addEventListener('click',()=>openCharPicker(p.char,id=>{p.char=id;save();renderPairs();}));
+    const inp=card.querySelector('input');
+    inp.addEventListener('input',()=>{p.name=inp.value;});
+    card.querySelector('.confirm').addEventListener('click',()=>confirmTeam(i,inp.value.trim()));
+    cc.appendChild(card);
+  });
+  $('confirmAll').addEventListener('click',()=>{
+    const cards=document.querySelectorAll('#pairCards .pair-card');
+    for(let i=0;i<S.pending.length&&i<cards.length;i++){S.pending[i].name=cards[i].querySelector('input').value.trim();}
+    const empty=S.pending.findIndex(p=>!p.name);
+    if(empty>=0)return pxAlert(`第 ${empty+1} 队还没起队名。`);
+    const names=S.pending.map(p=>p.name);
+    if(new Set(names).size!==names.length)return pxAlert('有重复的队名，请改一下。');
+    if(names.some(n=>S.teams.some(t=>t.name===n)))return pxAlert('有队名和已存在的队伍撞名了。');
+    S.pending.forEach(p=>S.teams.push({name:p.name,members:p.members,char:p.char,score:0,badges:[]}));
+    S.pending=[];save();renderAll();
+    document.querySelector('[data-sec=board]').click();
+  });
+}
+function confirmTeam(i,nm){
+  const p=S.pending[i];
+  if(!nm)return pxAlert('先给这一队起个队名。');
+  if(S.teams.some(t=>t.name===nm)||S.pending.some((q,j)=>j!==i&&q.name.trim()===nm))return pxAlert('这个队名已经被占用了。');
+  S.teams.push({name:nm,members:p.members,char:p.char,score:0,badges:[]});
+  S.pending.splice(i,1);save();renderAll();
+  if(!S.pending.length)document.querySelector('[data-sec=board]').click();
+}
+
+/* ============ 已建队伍列表 ============ */
+function renderTeams(){
+  const box=$('teamList');box.innerHTML='';
+  if(S.teams.length){
+    const h=document.createElement('div');h.className='step-head px-t';h.style.marginTop='6px';
+    h.textContent=`已出战队伍（${S.teams.length}）`;box.appendChild(h);
+  }
+  S.teams.forEach((t,i)=>{
+    const c=charById(t.char);
+    const row=document.createElement('div');row.className='lb-row';
+    const mem=(t.members&&t.members.length)?t.members.map(esc).join(' ＋ '):c.nm;
+    row.innerHTML=`<canvas class="lb-av"></canvas><div class="lb-name px-t">${esc(t.name)}<div class="muted">${mem} · ${c.nm}</div></div>
+      <button class="btn small danger" data-i="${i}">解散</button>`;
+    drawChar(row.querySelector('canvas'),c,3);
+    row.querySelector('button').addEventListener('click',async()=>{
+      if(await pxConfirm(`确定解散「${t.name}」？积分和徽章将一并消失`)){
+        delete S.sub[t.name];S.teams.splice(i,1);save();renderAll();
+      }
+    });
+    box.appendChild(row);
+  });
+  if(!S.teams.length&&!S.pending.length)box.innerHTML='<p class="muted">还没有队伍。按上面三步：录入名单 → 转盘抽签 → 命名选角。</p>';
+}
+
+/* ============ 积分榜 ============ */
+function sorted(){return [...S.teams].sort((a,b)=>b.score-a.score)}
+function renderLb(){
+  const box=$('lb');box.innerHTML='';
+  const arr=sorted();
+  arr.forEach((t,rank)=>{
+    const c=charById(t.char);
+    const row=document.createElement('div');
+    row.className='lb-row'+(rank===0&&t.score>0?' first':'');
+    row.innerHTML=`<div class="lb-rank px-t">${rank===0&&t.score>0?'♛':rank+1}</div>
+      <canvas class="lb-av"></canvas>
+      <div class="lb-name px-t">${esc(t.name)}<div class="lb-badges">${t.badges.map(b=>BADGES[b][0]).join('')}</div></div>
+      <div class="lb-score px-t">${t.score}<span class="coin"></span></div>
+      <div class="lb-ops">
+        <button class="btn small gold" data-d="5">+5</button>
+        <button class="btn small gold" data-d="10">+10</button>
+        <button class="btn small gold" data-d="20">+20</button>
+        <button class="btn small danger" data-d="-5">−5</button>
+      </div>`;
+    drawChar(row.querySelector('canvas'),c,3);
+    row.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{
+      const real=S.teams.find(x=>x.name===t.name);const applied=Math.max(0,real.score+ +b.dataset.d)-real.score;
+      real.score+=applied;logScore(t.name,applied,'手动');coinBurst(b,applied);save();renderAll();
+    }));
+    box.appendChild(row);
+  });
+  if(!arr.length)box.innerHTML='<p class="muted">积分榜空空如也——先去「队伍注册」建队。</p>';
+  renderScoreLog();
+}
+function renderScoreLog(){
+  const el=$('scoreLog');if(!el)return;
+  const last=S.log.slice(-5).reverse();
+  el.innerHTML=last.length?('最近加减分：'+last.map(x=>`${esc(x.name)} ${x.delta>=0?'+':''}${x.delta}`).join(' · ')):'';
+}
+function undoLast(){
+  const last=S.log.pop();
+  if(!last)return pxAlert('没有可撤销的加减分记录。');
+  const t=S.teams.find(x=>x.name===last.name);
+  if(t)t.score=Math.max(0,t.score-last.delta);
+  save();renderAll();
+}
+$('resetAll').addEventListener('click',async()=>{
+  if(await pxConfirm('清空全部队伍、积分、抽签记录？此操作不可撤销！（建议先导出存档）')){
+    S=migrate(null);save();renderAll();renderK();
+  }
+});
+$('undoScore').addEventListener('click',undoLast);
+$('exportBtn').addEventListener('click',exportSave);
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',e=>{if(e.target.files[0])importSave(e.target.files[0]);e.target.value='';});
+/* 加分金币迸溅 */
+function coinBurst(anchor,delta){
+  try{
+    const r=anchor.getBoundingClientRect();
+    const n=Math.min(8,Math.max(3,Math.abs(delta)/3|0));
+    for(let i=0;i<n;i++){
+      const s=document.createElement('div');
+      s.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top}px;width:10px;height:10px;z-index:60;pointer-events:none;border-radius:0;background:${delta<0?'#D83B3B':'#FFD700'};box-shadow:inset 1px 1px 0 ${delta<0?'#ff8080':'#FFF3B0'};`;
+      document.body.appendChild(s);
+      const dx=(Math.random()-.5)*80,dy=-40-Math.random()*50;
+      s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:1,offset:.6},{transform:`translate(${dx*1.4}px,${dy+90}px)`,opacity:0}],{duration:700,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=()=>s.remove();
+    }
+  }catch(e){}
+}
+
+/* ============ 主城 ============ */
+function renderHome(){
+  const arr=sorted();
+  $('stTeams').textContent=S.teams.length;
+  $('stCoins').textContent=S.teams.reduce((s,t)=>s+t.score,0);
+  $('stBadges').textContent=S.teams.reduce((s,t)=>s+t.badges.length,0);
+  if(arr.length&&arr[0].score>0){
+    const t=arr[0],c=charById(t.char);
+    drawChar($('champCv'),c,4);
+    $('champName').textContent=t.name;
+    $('champScore').textContent=`${t.score} 分 · ${t.badges.length} 枚徽章 · ${c.nm}`;
+  }else{
+    drawChar($('champCv'),charById('slime'),4);
+    $('champName').textContent='虚位以待';
+    $('champScore').textContent='快去「队伍注册」创建第一支队伍';
+  }
+}
+
+/* ============ Day1 改写赛 ============ */
+function renderD1(){
+  const g=$('d1Grid');g.innerHTML='';
+  D1.forEach((q,i)=>{
+    const b=document.createElement('button');
+    b.className='slot'+(S.d1done.includes(i)?' done':'');
+    b.innerHTML=`<span class="no px-t">QUEST ${String(i+1).padStart(2,'0')}${q.lv?' · '+esc(q.lv):''}</span><span class="nm px-t">「${esc(q.bad)}」</span>`;
+    b.addEventListener('click',()=>openQ(i));
+    g.appendChild(b);
+  });
+}
+let curQ=0;
+function openQ(i){
+  curQ=i;const q=D1[i];
+  $('qNo').textContent=`QUEST ${String(i+1).padStart(2,'0')} · 把它改写成好需求`;
+  $('qBad').textContent=`「${q.bad}」`;
+  $('qScene').innerHTML=`<b style="color:var(--gold-hi)">场景卡：</b>${esc(q.scene)}`;
+  $('qModel').innerHTML=`<b style="color:#9FE8A8">满分参考：</b>${esc(q.model)}`;
+  $('qModel').classList.add('hidden');
+  qDlg.showModal();
+}
+$('qReveal').addEventListener('click',()=>$('qModel').classList.toggle('hidden'));
+$('qDone').addEventListener('click',()=>{
+  if(!S.d1done.includes(curQ))S.d1done.push(curQ);
+  save();renderD1();qDlg.close();
+});
+
+/* ============ Kahoot ============ */
+function renderK(){
+  S.kIdx=((S.kIdx%KAHOOT.length)+KAHOOT.length)%KAHOOT.length;
+  const i=S.kIdx,q=KAHOOT[i];
+  $('kProgress').textContent=`第 ${i+1} / ${KAHOOT.length} 题`;
+  $('kQ').textContent=q.q;
+  const box=$('kOpts');box.innerHTML='';
+  $('kExp').classList.add('hidden');$('kAward').classList.add('hidden');
+  'ABCD'.split('').forEach((L,j)=>{
+    const b=document.createElement('button');b.className='kopt';
+    b.innerHTML=`<b style="color:var(--gold)">${L}.</b> ${esc(q.o[j])}`;
+    b.addEventListener('click',()=>{
+      box.querySelectorAll('.kopt').forEach((x,k)=>x.classList.add(k===q.a?'right':'wrong'));
+      $('kExp').textContent='→ '+q.e;$('kExp').classList.remove('hidden');
+      showKAward();
+    });
+    box.appendChild(b);
+  });
+}
+function showKAward(){
+  const el=$('kAward');
+  if(!S.teams.length){el.innerHTML='<span class="muted">建队后可在这里给答对的队一键加分。</span>';el.classList.remove('hidden');return;}
+  el.innerHTML='<div class="muted" style="margin-bottom:6px">哪支队答对了？点一下直接 +10 分（进积分榜）：</div>';
+  const box=document.createElement('div');box.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+  S.teams.forEach(t=>{
+    const b=document.createElement('button');b.className='btn small gold';b.textContent=t.name+' +10';
+    b.addEventListener('click',()=>{
+      const real=S.teams.find(x=>x.name===t.name);real.score+=10;logScore(t.name,10,'抢答');
+      coinBurst(b,10);save();renderLb();renderHome();b.textContent=t.name+' √已+10';b.disabled=true;
+    });
+    box.appendChild(b);
+  });
+  el.appendChild(box);el.classList.remove('hidden');
+}
+$('kNext').addEventListener('click',()=>{S.kIdx=(S.kIdx+1)%KAHOOT.length;save();renderK()});
+$('kPrev').addEventListener('click',()=>{S.kIdx=(S.kIdx-1+KAHOOT.length)%KAHOOT.length;save();renderK()});
+
+/* ============ 抽签机 ============ */
+function makeDrawer(btnId,winId,listId,pool,drawnKey,fmt,resetBtnId,resetIdle){
+  let busy=false;
+  $(btnId).addEventListener('click',()=>{
+    if(busy)return;
+    const remain=pool.map((_,i)=>i).filter(i=>!S[drawnKey].includes(i));
+    if(!remain.length)return $(winId).textContent='全部抽完啦！点「重置」重新开始。';
+    const win=$(winId);win.classList.add('spinning');busy=true;
+    let n=0;
+    const iv=setInterval(()=>{
+      win.textContent=fmt(pool[Math.floor(Math.random()*pool.length)]);
+      if(++n>=16){
+        clearInterval(iv);busy=false;
+        const hit=remain[Math.floor(Math.random()*remain.length)];
+        S[drawnKey].push(hit);save();
+        win.classList.remove('spinning');
+        win.textContent='» '+fmt(pool[hit]);
+        renderDrawn(listId,pool,drawnKey,fmt);renderTopicGrid();
+      }
+    },90);
+  });
+  if(resetBtnId)$(resetBtnId).addEventListener('click',async()=>{
+    if(!S[drawnKey].length)return pxAlert('还没有抽签记录，无需重置。');
+    if(await pxConfirm(`重置后 ${S[drawnKey].length} 条已抽记录清空，全部签重新可抽。确定？`)){
+      S[drawnKey]=[];save();
+      $(winId).textContent=resetIdle;
+      renderDrawn(listId,pool,drawnKey,fmt);renderTopicGrid();
+    }
+  });
+  renderDrawn(listId,pool,drawnKey,fmt);
+}
+function renderDrawn(listId,pool,drawnKey,fmt){
+  $(listId).innerHTML=S[drawnKey].length?'已抽出：'+S[drawnKey].map(i=>'『'+fmt(pool[i])+'』').join(' · '):'';
+}
+function renderTopicGrid(){
+  const g=$('topicGrid');g.innerHTML='';
+  TOPICS.forEach((t,i)=>{
+    const d=document.createElement('div');
+    d.className='slot'+(S.topicDrawn.includes(i)?' done':'');
+    d.innerHTML=`<span class="no px-t">TOPIC ${String(i+1).padStart(2,'0')} · ${esc(t.cat||'')} · ${esc(t.lv||'')}</span><span class="nm px-t">${esc(t.t)}</span><span class="muted">→ ${esc(t.v)}</span>`;
+    g.appendChild(d);
+  });
+}
+
+/* ============ 徽章墙 ============ */
+function renderBadges(){
+  const g=$('badgeGrid');g.innerHTML='';
+  BADGES.forEach((b,i)=>{
+    const holders=S.teams.filter(t=>t.badges.includes(i)).map(t=>t.name);
+    const d=document.createElement('div');d.className='slot badge-card';
+    d.innerHTML=`<div class="bi">${b[0]}</div><div class="nm px-t">${b[1]}</div><div class="cond">${b[2]}</div>
+      ${holders.length?`<div class="muted">持有：${holders.map(esc).join('、')}</div>`:''}
+      <button class="btn small gold badge-award" data-i="${i}">授予 +</button>`;
+    d.querySelector('button').addEventListener('click',()=>openAward(i));
+    g.appendChild(d);
+  });
+}
+function openAward(bi){
+  if(!S.teams.length)return pxAlert('还没有队伍可以授予——先去建队！');
+  $('bTitle').textContent=`${BADGES[bi][0]} 授予「${BADGES[bi][1]}」给哪支队伍？`;
+  const box=$('bTeams');box.innerHTML='';
+  S.teams.forEach(t=>{
+    const has=t.badges.includes(bi);
+    const b=document.createElement('button');b.className='btn'+(has?'':' gold');
+    b.textContent=(has?'↩ 收回 · ':'授予 · ')+t.name;
+    b.addEventListener('click',()=>{
+      if(has)t.badges=t.badges.filter(x=>x!==bi);else t.badges.push(bi);
+      save();renderAll();bDlg.close();
+    });
+    box.appendChild(b);
+  });
+  bDlg.showModal();
+}
+
+/* ============ Day3 终评 ============ */
+let d3Cur=null;
+function subOf(name){return S.sub[name]||(S.sub[name]={files:[],tr:null,agent:null,talk:null,submitted:false})}
+function renderD3(){
+  const box=$('d3List');box.innerHTML='';
+  S.teams.forEach(t=>{
+    const s=subOf(t.name),c=charById(t.char);
+    const row=document.createElement('div');row.className='lb-row'+(s.submitted?' first':'');
+    row.innerHTML=`<canvas class="lb-av"></canvas>
+      <div style="flex:1;min-width:150px">
+        <button class="d3-row-name">${esc(t.name)}</button>
+        <div style="margin-top:6px">
+          <span class="d3-chip ${s.files.length?'ok':''}">作品 ${s.files.length?'×'+s.files.length:'未传'}</span>
+          <span class="d3-chip ${s.tr?'ok':''}">逐字稿 ${s.tr?'√':'未传'}</span>
+          <span class="d3-chip ${s.agent!=null?'ok':''}">${s.agent!=null?'AI '+s.agent+'分':'待评'}</span>
+          <span class="d3-chip ${s.talk!=null?'ok':''}">${s.talk!=null?'演讲 '+s.talk+'分':'待评'}</span>
+          <span class="d3-chip ${s.submitted?'ok':''}">${s.submitted?'√ 已提交':'未提交'}</span>
+        </div>
+      </div>`;
+    drawChar(row.querySelector('canvas'),c,3);
+    row.querySelector('.d3-row-name').addEventListener('click',()=>openD3(t.name));
+    box.appendChild(row);
+  });
+  if(!S.teams.length)box.innerHTML='<p class="muted">还没有队伍。先去「队伍注册」建队。</p>';
+  const all=S.teams.length>=2&&S.teams.every(t=>subOf(t.name).submitted);
+  $('ceremStart').disabled=!all;
+  $('ceremHint').textContent=all?'全部队伍已提交，可以启动仪式！':`需要 ≥2 支队伍且全部「同意提交」（当前 ${S.teams.filter(t=>subOf(t.name).submitted).length}/${S.teams.length}）`;
+}
+function openD3(name){
+  d3Cur=name;const s=subOf(name);
+  $('d3Team').textContent='◆ '+name+' · 作品提交';
+  $('upWorkList').textContent=s.files.length?('已上传：'+s.files.join('、')):'';
+  $('upTrList').textContent=s.tr?('已上传：'+s.tr):'';
+  $('scAgent').value=s.agent??'';$('scTalk').value=s.talk??'';
+  updD3Btn();d3Dlg.showModal();
+}
+function updD3Btn(){
+  const s=subOf(d3Cur);
+  const a=parseFloat($('scAgent').value),k=parseFloat($('scTalk').value);
+  const ok=s.files.length>0&&s.tr&&!isNaN(a)&&a>=0&&a<=100&&!isNaN(k)&&k>=0&&k<=100;
+  $('d3Submit').disabled=!ok;
+  $('d3SubHint').textContent=ok?'一切就绪！':(!s.files.length?'先上传作品文件':!s.tr?'还差逐字稿':'填入两项评分(0-100)');
+}
+$('upWork').addEventListener('change',e=>{
+  const s=subOf(d3Cur);s.files=[...e.target.files].map(f=>f.name);
+  $('upWorkList').textContent=s.files.length?('已上传：'+s.files.join('、')):'';
+  save();updD3Btn();renderD3();
+});
+$('upTr').addEventListener('change',e=>{
+  const s=subOf(d3Cur);s.tr=e.target.files[0]?e.target.files[0].name:null;
+  $('upTrList').textContent=s.tr?('已上传：'+s.tr):'';
+  save();updD3Btn();renderD3();
+});
+$('scAgent').addEventListener('input',updD3Btn);
+$('scTalk').addEventListener('input',updD3Btn);
+$('d3Submit').addEventListener('click',()=>{
+  const s=subOf(d3Cur);
+  s.agent=Math.round(parseFloat($('scAgent').value)*10)/10;
+  s.talk=Math.round(parseFloat($('scTalk').value)*10)/10;
+  s.submitted=true;save();renderD3();d3Dlg.close();
+});
+function finalScores(){
+  const ranks=sorted();
+  return S.teams.map(t=>{
+    const s=subOf(t.name);
+    const rank=ranks.findIndex(x=>x.name===t.name)+1;
+    const bonus=Math.min(5,Math.max(0,6-rank));
+    const total=Math.round((s.agent*0.7+s.talk*0.3+bonus)*10)/10;
+    return {t,s,bonus,total};
+  }).sort((a,b)=>b.total-a.total);
+}
+let fwTimer=null,fwRAF=null,fwResize=null,ceremRunning=false;
+function termLine(html){const el=$('ceremTerm');el.innerHTML+=html+'\n';el.scrollTop=el.scrollHeight;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function runCerem(){
+  if(ceremRunning)return;
+  ceremRunning=true;$('ceremStart').disabled=true;stopFw();
+  $('cerem').classList.remove('hidden');
+  $('ceremTerm').innerHTML='';$('ceremCount').classList.add('hidden');$('ceremReveal').classList.add('hidden');
+  document.body.style.overflow='hidden';
+  const LOGO=["  ██████╗ ██╗    █████╗ ██╗","  ██╔═██║ ██║   ██╔══██╗██║","  ██║ ██║ ██║   ███████║██║","  ██████║ ██║   ██╔══██║██║","  ╚═██╔═╝ ██║   ██║  ██║██║","    ╚═╝   ╚═╝   ╚═╝  ╚═╝╚═╝","   W O R K S H O P · 终评仪式"];
+  for(const l of LOGO){termLine('<span class="t-gold">'+esc(l)+'</span>');await sleep(120);}
+  termLine('');termLine('<span class="t-cyan">[Q1-JUDGE] 终评引擎启动 · 评分协议 v3：五维×70% + 演讲×30% + 排名加成</span>');
+  await sleep(500);
+  for(const t of S.teams){
+    const s=subOf(t.name);
+    termLine('');
+    termLine('<span class="t-mag">▶ SCANNING</span> <span class="t-gold">'+esc(t.name)+'</span>');
+    await sleep(300);
+    termLine('<span class="t-dim">  · 作品文件：'+esc(s.files.slice(0,4).join(' '))+(s.files.length>4?' …等'+s.files.length+'个':'')+'</span>');
+    await sleep(250);
+    termLine('<span class="t-dim">  · 逐字稿：'+esc(s.tr||'—')+'</span>');
+    await sleep(250);
+    termLine('  五维加权 [██████████] <span class="t-gold">'+s.agent+'</span> · 演讲 <span class="t-gold">'+s.talk+'</span>');
+    await sleep(300);
+  }
+  termLine('');termLine('<span class="t-cyan">[Q1-JUDGE] 综合积分榜排名加成…计算完成。</span>');
+  termLine('<span class="t-mag">» JUDGMENT INCOMING «</span>');
+  await sleep(800);
+  const cd=$('ceremCount');cd.classList.remove('hidden');
+  for(let n=5;n>=1;n--){cd.textContent=n;await sleep(1000);}
+  cd.classList.add('hidden');
+  const res=finalScores();const win=res[0];
+  const c=charById(win.t.char);
+  drawChar($('champBig'),c,7);
+  $('revealName').textContent=win.t.name;
+  $('revealScore').textContent=`综合分 ${win.total} ＝ 五维 ${win.s.agent}×70% + 演讲 ${win.s.talk}×30% + 排名加成 +${win.bonus}`;
+  const rt=$('rankTable');rt.innerHTML='';
+  res.forEach((r,i)=>{
+    const row=document.createElement('div');row.className='rank-row';
+    row.innerHTML=`<span>${i===0?'♛':(i+1)+'.'}</span><span style="flex:1;font-weight:800">${esc(r.t.name)}</span><b>${r.total}</b>
+      <span class="rr-detail">五维 ${r.s.agent} ×70% ＋ 演讲 ${r.s.talk} ×30% ＋ 积分加成 +${r.bonus}</span>`;
+    rt.appendChild(row);
+  });
+  $('ceremReveal').classList.remove('hidden');
+  startFw();
+}
+$('ceremStart').addEventListener('click',runCerem);
+$('ceremClose').addEventListener('click',closeCerem);
+function closeCerem(){$('cerem').classList.add('hidden');document.body.style.overflow='';stopFw();ceremRunning=false;renderD3();}
+function startFw(){
+  stopFw();
+  const cv=$('fw'),ctx=cv.getContext('2d');
+  cv.width=innerWidth;cv.height=innerHeight;
+  fwResize=()=>{cv.width=innerWidth;cv.height=innerHeight;};
+  addEventListener('resize',fwResize);
+  let parts=[];
+  const COLORS=['#FFD700','#FF2D95','#22D3EE','#A855F7','#7CFC8E'];
+  function burst(){
+    const x=cv.width*(0.15+Math.random()*0.7),y=cv.height*(0.12+Math.random()*0.4);
+    const col=COLORS[Math.floor(Math.random()*COLORS.length)];
+    for(let i=0;i<36;i++){
+      const a=(i/36)*Math.PI*2,sp=2+Math.random()*3;
+      parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:50+Math.random()*20,col});
+    }
+  }
+  fwTimer=setInterval(burst,650);burst();
+  (function loop(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(p=>p.life>0);
+    parts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.life--;
+      ctx.fillStyle=p.col;ctx.globalAlpha=Math.min(1,p.life/30);
+      ctx.fillRect(Math.round(p.x/3)*3,Math.round(p.y/3)*3,3,3);
+    });
+    ctx.globalAlpha=1;
+    fwRAF=requestAnimationFrame(loop);
+  })();
+}
+function stopFw(){if(fwTimer)clearInterval(fwTimer);if(fwRAF)cancelAnimationFrame(fwRAF);fwTimer=null;fwRAF=null;if(fwResize){removeEventListener('resize',fwResize);fwResize=null;}}
+
+/* ============ 课堂计时器 ============ */
+(function(){
+  let total=600,rem=600,running=false,iv=null,ac=null;
+  const disp=$('timerDisp');
+  function beep(freq,dur){
+    try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='square';o.frequency.value=freq;o.connect(g);g.connect(ac.destination);
+      g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+      o.start();o.stop(ac.currentTime+dur);
+    }catch(e){}
+  }
+  function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+  function paint(){
+    disp.textContent=fmt(rem);
+    disp.classList.toggle('warn',rem<=10&&rem>0&&running);
+    disp.classList.toggle('done',rem<=0);
+  }
+  function tick(){
+    rem--;paint();
+    if(rem<=10&&rem>0)beep(880,.08);
+    if(rem<=0){stop();beep(220,.6);setTimeout(()=>beep(220,.6),300);disp.classList.add('done');$('timerToggle').textContent='开始';}
+  }
+  function start(){if(running||rem<=0)return;running=true;$('timerToggle').textContent='暂停';iv=setInterval(tick,1000);}
+  function stop(){running=false;if(iv)clearInterval(iv);iv=null;$('timerToggle').textContent='开始';}
+  function setTime(s){stop();total=rem=s;disp.classList.remove('done');paint();}
+  $('timerFab').addEventListener('click',()=>{$('timerBox').classList.remove('hidden');$('timerFab').classList.add('hidden');paint();});
+  $('timerHide').addEventListener('click',()=>{$('timerBox').classList.add('hidden');$('timerFab').classList.remove('hidden');});
+  $('timerToggle').addEventListener('click',()=>{running?stop():start();});
+  $('timerPlus').addEventListener('click',()=>{rem+=60;total=Math.max(total,rem);disp.classList.remove('done');paint();});
+  $('timerReset').addEventListener('click',()=>{setTime(total);});
+  document.querySelectorAll('.timer-presets [data-sec]').forEach(b=>b.addEventListener('click',()=>{setTime(+b.dataset.sec);start();}));
+  $('timerSet').addEventListener('click',()=>{
+    const m=parseInt($('timerMin').value)||0,s=parseInt($('timerSec').value)||0;
+    const t=m*60+s;if(t>0)setTime(t);
+  });
+  paint();
+})();
+
+/* ============ 启动 ============ */
+function renderAll(){renderRoster();renderPairs();renderTeams();renderLb();renderHome();renderD1();renderBadges();renderTopicGrid();renderD3();
+  renderDrawn('blindDrawn',BLIND,'blindDrawn',x=>x[0]+'：'+x[1]);
+  renderDrawn('topicDrawn',TOPICS,'topicDrawn',x=>x.t);
+}
+renderK();renderAll();
+makeDrawer('blindDraw','blindWindow','blindDrawn',BLIND,'blindDrawn',x=>x[0]+'：'+x[1],'blindReset','按下按钮，命运的齿轮开始转动…');
+makeDrawer('topicDraw','topicWindow','topicDrawn',TOPICS,'topicDrawn',x=>x.t,'topicReset','水晶球正在充能…');
+drawChar($('slimeWalk'),charById('slime'),4);
+</script>

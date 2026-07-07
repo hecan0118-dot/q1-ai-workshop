@@ -24,6 +24,7 @@
 docs/plans/          课程设计总计划
 schedule/            两版 HTML 课程表（霓虹游戏风 / 清爽杂志风）
 q1-judge/            作品评分 Agent（skill + 终端加载动画 + 五维 rubric）
+竞技场/              比赛竞技场单文件网页（泰拉瑞亚像素风 · 转盘抽签 · 积分榜 · Day3 终评仪式 · 课堂计时器）
 板书/                逐日学生板书、随身速查、可视化三板斧详解
   DAY1/2/3板书-学生版.html   学生投屏板书（活力卡片风）
   DAY1板书PPT.html           完整版板书（黑板风，含全部教师内容）
@@ -39,7 +40,7 @@ claude 基础/         参考资料（Anthropic 官方文档 PDF，版权归原�
 
 课程各交付物均已发布为在线 Artifact，可直接打开使用：
 
-- **比赛竞技场**（泰拉瑞亚像素风题目板 · 转盘抽签分组 · 积分榜 · Day3 终评仪式）：<https://claude.ai/code/artifact/d14ea760-c7ea-4210-a256-a2378fd959bd>
+- **比赛竞技场**（泰拉瑞亚像素风题目板 · 转盘抽签分组 · 积分榜 · Day3 终评仪式 · 课堂计时器）：源码 [竞技场/q1-arena.html](竞技场/q1-arena.html) ｜ 在线体验 <https://claude.ai/code/artifact/d14ea760-c7ea-4210-a256-a2378fd959bd>
 - 课程表：[霓虹版](schedule/q1-schedule-neon.html) · [杂志版](schedule/q1-schedule-magazine.html)
 - 学生板书：[DAY1](板书/DAY1板书-学生版.html) · [DAY2](板书/DAY2板书-学生版.html) · [DAY3](板书/DAY3板书-学生版.html)
 - 随身速查：[DAY2](板书/DAY2-随身速查.html) · [DAY3](板书/DAY3-随身速查.html)
@@ -56,6 +57,6 @@ claude 基础/         参考资料（Anthropic 官方文档 PDF，版权归原�
 ## 说明
 
 - 本仓库仅含**课程包与参考资料**；训练营用到的第三方技能库（`skills/`、`办公AI-skills/`）体量大且含二进制依赖，已通过 `.gitignore` 排除。
-- 竞技场（q1-arena）当前以上方在线 Artifact 形式提供；其单文件源码可按需重建后补入本仓库。
+- 竞技场单文件源码（`竞技场/q1-arena.html`）已收入本仓库，与线上 Artifact 功能一致并在其基础上做了增强（存档导出/导入、课堂计时器、抢答一键加分、加分撤销、健壮性与仪式感优化）。上方在线链接为原始版本，不随本仓库更新覆盖。
 
 🤖 课程包由 [Claude Code](https://claude.com/claude-code) 协助生成。
